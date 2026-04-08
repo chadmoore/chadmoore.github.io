@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "Chad Moore",
-    "tagline": "Full-stack software. Enterprise systems. Cloud to UI.",
+    "tagline": "Frontend engineer. React, analytics, and APIs.",
     "siteUrl": "https://chadmoore.info",
     "cloudflareAnalyticsToken": "833fac87d5c34994b12dee9ed9346681",
     "sections": {
@@ -29,18 +29,18 @@
     "greeting": "Hi, I'm",
     "featureCards": [
       {
-        "title": "Enterprise Integration",
-        "description": "Connecting systems that weren't designed to talk to each other — from legacy terminals to modern cloud platforms.",
+        "title": "Frontend & React",
+        "description": "Building modern, performant UIs with React, Next.js, and TypeScript — from embedded analytics to full web applications.",
         "icon": "integration"
       },
       {
-        "title": "Secure Identity & APIs",
-        "description": "Deep expertise in OAuth, SAML, OIDC, and SSO — designing authentication and authorization systems at scale.",
+        "title": "Qlik APIs & Analytics",
+        "description": "Deep experience with Qlik Sense APIs, embedded analytics, hypercube data models, and data visualization at scale.",
         "icon": "security"
       },
       {
-        "title": "Architecture & Technical Leadership",
-        "description": "Owning system design and technical direction across complex enterprise engagements for Fortune 500 organizations.",
+        "title": "Identity & API Architecture",
+        "description": "Designing secure API integration layers with OAuth, SAML, and OIDC — connecting frontend experiences to enterprise platforms.",
         "icon": "architecture"
       }
     ]
@@ -48,8 +48,8 @@
   "about": {
     "heading": "About Me",
     "intro": [
-      "I'm Chad Moore — a senior full-stack engineer with deep experience building complex, stateful software systems across legacy modernization, enterprise integrations, and modern cloud and web platforms.",
-      "My work spans TypeScript, Node.js, React, Ruby on Rails, APIs, infrastructure, identity, and workflow-driven applications. I'm known for owning complex projects end-to-end, translating difficult requirements into maintainable systems, and bringing a strong focus to developer usability and clean system design."
+      "I'm Chad Moore — a senior frontend engineer specializing in React, TypeScript, and embedded analytics. Most recently I spent six years at Qlik building frontend solutions on Qlik Sense APIs, designing secure API integration layers, and delivering data visualization experiences across financial services, telecom, government, and healthcare.",
+      "My strengths are in frontend architecture, Qlik platform APIs, and identity/auth systems (OAuth, SAML, OIDC). I also leverage agentic AI and MCP-based tooling to accelerate development while maintaining high standards for testing and code quality."
     ],
     "skillsHeading": "What I Work With",
     "contactHeading": "Get In Touch",
@@ -64,15 +64,15 @@
     "description": "Thoughts on software, data, and building things."
   },
   "cv": {
-    "headline": "Senior Full-Stack Engineer",
+    "headline": "Senior Frontend Engineer — React & Qlik APIs",
     "location": "Northampton, Massachusetts, United States",
-    "summary": "Senior full-stack engineer who thrives on the hard problems — legacy modernization, enterprise integration, identity systems, and stateful workflow-driven applications. I build across the full stack (TypeScript, React, Node.js, Ruby on Rails, cloud infrastructure) and care most about clean system design, developer ergonomics, and code that stays maintainable long after I've moved on. Recently I've been using MCP-based and agentic workflows to sharpen delivery and verification.",
+    "summary": "Senior frontend engineer specializing in React, TypeScript, and embedded analytics. Six years at Qlik delivering frontend solutions on Qlik Sense APIs — building secure API integration layers, embedded analytics experiences, and data visualizations across financial services, telecom, government, and healthcare. Deep expertise in frontend architecture, Qlik platform APIs (hypercubes, selections, bookmarks), and identity systems (OAuth, SAML, OIDC). Actively leveraging agentic AI and MCP‑based tooling to accelerate development while maintaining high standards for testing and code quality. Proven track record translating complex analytics and integration requirements into polished, performant user experiences.",
     "specialties": [
-      "Full-Stack Architecture",
-      "API & System Integration",
-      "Cloud & Infrastructure",
-      "Identity & Security",
-      "Technical Leadership"
+      "React & Frontend Architecture",
+      "Qlik Sense APIs & Embedded Analytics",
+      "API Integration & Identity",
+      "TypeScript & Next.js",
+      "Agentic Engineering"
     ],
     "experience": [
       {
