@@ -2,6 +2,7 @@
  * Tests for src/lib/genome/genome.ts
  */
 import { buildGenome, genomeCssVars, generationNumber, DISPLAY_FONTS } from "@/lib/genome/genome";
+import { getSpecies } from "@/lib/genome/species";
 
 const day = new Date("2026-12-21T12:00:00Z");
 const posts = [{ slug: "newest", tags: ["ai"] }, { slug: "older", tags: ["meta"] }];
@@ -41,11 +42,23 @@ describe("buildGenome", () => {
       expect(g.hue).toBeLessThan(360);
       expect(g.accentHue).toBeGreaterThanOrEqual(0);
       expect(g.accentHue).toBeLessThan(360);
-      expect(g.chroma).toBeGreaterThanOrEqual(0.1);
-      expect(g.chroma).toBeLessThanOrEqual(0.2);
-      expect(g.radiusRem).toBeGreaterThanOrEqual(0.125);
-      expect(g.radiusRem).toBeLessThanOrEqual(1.25);
+      const species = getSpecies(g.species);
+      expect(g.chroma).toBeGreaterThanOrEqual(species.chroma[0]);
+      expect(g.chroma).toBeLessThanOrEqual(species.chroma[1]);
+      expect(species.radius).toContain(g.radiusRem);
+      expect(species.fonts).toContain(g.displayFont);
       expect(DISPLAY_FONTS).toContain(g.displayFont);
+      expect(g.scheme).toBe(species.scheme);
+    }
+  });
+
+  it("never repeats the previous day's species", () => {
+    let prev = buildGenome({ date: new Date("2026-12-01T12:00:00Z"), posts }).species;
+    for (let d = 2; d <= 31; d++) {
+      const date = new Date(`2026-12-${String(d).padStart(2, "0")}T12:00:00Z`);
+      const next = buildGenome({ date, posts }).species;
+      expect(next).not.toBe(prev);
+      prev = next;
     }
   });
 

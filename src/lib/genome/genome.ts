@@ -6,18 +6,21 @@
  *   - the newest post's slug (so every new post triggers a mutation)
  *   - the topics of recent posts (which pull the hue toward AI / sci-fi / gaming)
  *
- * The genome becomes a handful of CSS custom properties on <html>.
- * globals.css derives the whole OKLCH palette, the corner radius and
- * the display typeface from them. No runtime JavaScript required.
+ * First it picks a design species (see species.ts): a whole-site style
+ * with its own homepage composition, scheme and type. Then it mutates
+ * colour, radius and typeface within that species' ranges.
+ *
+ * The genome becomes CSS custom properties and data attributes on <html>.
+ * globals.css derives the OKLCH palette, radius, typeface and backdrop
+ * from them. No runtime JavaScript required.
  *
  * Set GENOME_SEED to pin a look (handy for screenshots and debugging).
  */
 import { createRng, hashString } from "./prng";
 import { topicTint, type Tagged, type TopicTint } from "./topics";
+import { getSpecies, pickSpecies, type DisplayFont, type Scheme, type SpeciesId } from "./species";
 
-/** Display typefaces the genome can choose between (see layout.tsx). */
-export const DISPLAY_FONTS = ["geist", "grotesk", "serif", "mono"] as const;
-export type DisplayFont = (typeof DISPLAY_FONTS)[number];
+export { DISPLAY_FONTS, type DisplayFont } from "./species";
 
 /** Day zero: the first post went up. */
 const EPOCH_MS = Date.UTC(2026, 1, 21);
@@ -31,8 +34,13 @@ const FONT_VARIABLES: Record<DisplayFont, string> = {
   geist: "var(--font-geist-sans)",
   grotesk: "var(--font-space-grotesk)",
   serif: "var(--font-fraunces)",
+  instrument: "var(--font-instrument-serif)",
+  unbounded: "var(--font-unbounded)",
   mono: "var(--font-geist-mono)",
 };
+
+/** How many days back the "never repeat yesterday's species" chain looks. */
+const SPECIES_MEMORY_DAYS = 6;
 
 export interface GenomePost extends Tagged {
   slug: string;
@@ -47,6 +55,10 @@ export interface GenomeInput {
 
 export interface Genome {
   seed: string;
+  /** Whole-site style this generation was born into. */
+  species: SpeciesId;
+  /** Colour scheme the species asks for ("auto" follows the OS). */
+  scheme: Scheme;
   /** Short hex fingerprint of the seed, for display. */
   id: string;
   generation: number;
@@ -74,12 +86,28 @@ function lerpHue(from: number, to: number, t: number): number {
 
 const round = (n: number, places: number) => Number(n.toFixed(places));
 
+const daySeed = (date: Date, slug: string) => `${date.toISOString().slice(0, 10)}|${slug}`;
+
+/**
+ * Species for a day, chained so it never repeats the previous day's.
+ * `depth` bounds how far back the chain is followed.
+ */
+function speciesForDay(date: Date, slug: string, depth: number): SpeciesId {
+  const rng = createRng(`species|${daySeed(date, slug)}`);
+  if (depth === 0) return pickSpecies(rng, date).id;
+  const yesterday = new Date(date.getTime() - DAY_MS);
+  return pickSpecies(rng, date, speciesForDay(yesterday, slug, depth - 1)).id;
+}
+
 /** Grows a genome from the build inputs. Pure and deterministic. */
 export function buildGenome({ date, posts, seedOverride }: GenomeInput): Genome {
-  const day = date.toISOString().slice(0, 10);
-  const seed = seedOverride ?? `${day}|${posts[0]?.slug ?? "void"}`;
+  const slug = posts[0]?.slug ?? "void";
+  const seed = seedOverride ?? daySeed(date, slug);
   const rng = createRng(seed);
   const tint = topicTint(posts.slice(0, 8));
+  const species = getSpecies(
+    seedOverride ? pickSpecies(createRng(`species|${seed}`), date).id : speciesForDay(date, slug, SPECIES_MEMORY_DAYS),
+  );
 
   const seededHue = rng.range(0, 360);
   const hue = tint ? lerpHue(seededHue, tint.hue, tint.strength * MAX_TINT_PULL) : seededHue;
@@ -87,13 +115,15 @@ export function buildGenome({ date, posts, seedOverride }: GenomeInput): Genome 
 
   return {
     seed,
+    species: species.id,
+    scheme: species.scheme,
     id: hashString(seed).toString(16).padStart(8, "0").slice(0, 6),
     generation: generationNumber(date),
     hue: round(hue, 1),
     accentHue: round((hue + accentOffset) % 360, 1),
-    chroma: round(rng.range(0.11, 0.19), 3),
-    radiusRem: rng.pick([0.125, 0.25, 0.5, 0.75, 1, 1.25]),
-    displayFont: rng.pick(DISPLAY_FONTS),
+    chroma: round(rng.range(species.chroma[0], species.chroma[1]), 3),
+    radiusRem: rng.pick(species.radius),
+    displayFont: rng.pick(species.fonts),
     tint,
   };
 }

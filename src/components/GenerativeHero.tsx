@@ -12,12 +12,14 @@ interface Props {
   seed: string;
   lines?: number;
   className?: string;
+  /** Multiplies stroke width (poster-style species draw heavier lines). */
+  weight?: number;
 }
 
 const WIDTH = 1200;
 const HEIGHT = 600;
 
-export default function GenerativeHero({ seed, lines = 36, className = "" }: Props) {
+export default function GenerativeHero({ seed, lines = 36, className = "", weight = 1 }: Props) {
   const paths = flowField(seed, { width: WIDTH, height: HEIGHT, lines });
   return (
     <svg
@@ -30,7 +32,7 @@ export default function GenerativeHero({ seed, lines = 36, className = "" }: Pro
       strokeLinecap="round"
     >
       {paths.map((d, i) => (
-        <path key={d} d={d} strokeWidth={i % 7 === 0 ? 2 : 1} strokeOpacity={i % 5 === 0 ? 0.55 : 0.22} />
+        <path key={d} d={d} strokeWidth={(i % 7 === 0 ? 2 : 1) * weight} strokeOpacity={i % 5 === 0 ? 0.55 : 0.22} />
       ))}
     </svg>
   );

@@ -56,9 +56,25 @@ import type { ContentData } from "../../src/lib/contentData";
 
 const typedContent = content as unknown as ContentData;
 
+import { SPECIES_IDS, type SpeciesId } from "@/lib/genome/species";
+import { buildGenome } from "@/lib/genome/genome";
+
+// Pin the genome to one species at a time so every composition is tested.
+let mockSpecies: SpeciesId = "editorial";
+jest.mock("@/lib/genome/siteGenome", () => ({
+  getSiteGenome: () => ({
+    ...buildGenome({ date: new Date("2026-12-21T12:00:00Z"), posts: [], seedOverride: "test" }),
+    species: mockSpecies,
+  }),
+}));
+
 import Home from "@/app/page";
 
-describe("Homepage", () => {
+describe.each(SPECIES_IDS)("Homepage (%s species)", (species) => {
+  beforeEach(() => {
+    mockSpecies = species;
+  });
+
   it("renders the site name", () => {
     render(<Home />);
     expect(screen.getByText(siteConfig.name)).toBeInTheDocument();
@@ -108,6 +124,11 @@ describe("Homepage", () => {
     const art = screen.getByTestId("hero-art");
     expect(art.querySelector("svg")).not.toBeNull();
     expect(art.querySelector("canvas")).not.toBeNull();
+  });
+
+  it("renders the same name once, as the page heading", () => {
+    render(<Home />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(siteConfig.name);
   });
 
   it("gives each recent post a generated sigil", () => {

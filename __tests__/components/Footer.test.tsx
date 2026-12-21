@@ -42,6 +42,8 @@ describe("Footer", () => {
 describe("Footer genome stamp", () => {
   const genome = {
     seed: "2026-12-21|post",
+    species: "terminal" as const,
+    scheme: "dark" as const,
     id: "a1b2c3",
     generation: 303,
     hue: 200,
@@ -56,6 +58,7 @@ describe("Footer genome stamp", () => {
     render(<Footer genome={genome} />);
     expect(screen.getByText(/Generation 303/)).toBeInTheDocument();
     expect(screen.getByText(/a1b2c3/)).toBeInTheDocument();
+    expect(screen.getByText(/Terminal/)).toBeInTheDocument();
   });
 
   it("omits the stamp without a genome", () => {

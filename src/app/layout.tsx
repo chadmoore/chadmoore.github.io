@@ -14,7 +14,7 @@
  * single page of the site. Treat it with the reverence it deserves.
  */
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Space_Grotesk, Fraunces } from "next/font/google";
+import { Geist, Geist_Mono, Space_Grotesk, Fraunces, Instrument_Serif, Unbounded } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -47,6 +47,20 @@ const spaceGrotesk = Space_Grotesk({
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
+  subsets: ["latin"],
+  preload: false,
+});
+
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  preload: false,
+});
+
+const unbounded = Unbounded({
+  variable: "--font-unbounded",
   subsets: ["latin"],
   preload: false,
 });
@@ -91,6 +105,8 @@ export default function RootLayout({
       lang="en"
       style={genomeCssVars(genome) as React.CSSProperties}
       data-generation={genome.generation}
+      data-species={genome.species}
+      data-scheme={genome.scheme}
     >
       {/*
         Dear curious developer: welcome to the source code.
@@ -137,7 +153,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${fraunces.variable} antialiased min-h-screen flex flex-col`}
+        className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${fraunces.variable} ${instrumentSerif.variable} ${unbounded.variable} antialiased min-h-screen flex flex-col`}
       >
         <Header />
         <main className="flex-1 overflow-x-clip">{children}</main>

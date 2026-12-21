@@ -2,14 +2,22 @@
  * The genome for this build of the site.
  *
  * Wraps buildGenome() with the real inputs: today's date, the blog's
- * posts, and an optional GENOME_SEED override from the environment.
+ * posts, and optional overrides from the environment:
+ *   GENOME_SEED — pin an exact look
+ *   GENOME_DATE — build the generation for another day (e.g. preview tomorrow)
  * Server-only (reads the blog from disk at build time).
  */
 import { getAllPosts } from "@/lib/blog";
 import { siteConfig } from "@/lib/siteConfig";
 import { buildGenome, type Genome } from "./genome";
 
-export function getSiteGenome(now: Date = new Date()): Genome {
+function defaultDate(): Date {
+  const override = process.env.GENOME_DATE;
+  const parsed = override ? new Date(`${override}T12:00:00Z`) : null;
+  return parsed && !Number.isNaN(parsed.getTime()) ? parsed : new Date();
+}
+
+export function getSiteGenome(now: Date = defaultDate()): Genome {
   const posts = siteConfig.sections.blog ? getAllPosts() : [];
   return buildGenome({
     date: now,

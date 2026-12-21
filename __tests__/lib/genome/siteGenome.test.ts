@@ -15,6 +15,7 @@ describe("getSiteGenome", () => {
   const original = process.env.GENOME_SEED;
   afterEach(() => {
     process.env.GENOME_SEED = original;
+    delete process.env.GENOME_DATE;
   });
 
   it("seeds from the build day and the newest post", () => {
@@ -30,5 +31,17 @@ describe("getSiteGenome", () => {
   it("uses GENOME_SEED when set", () => {
     process.env.GENOME_SEED = "pinned";
     expect(getSiteGenome(day).seed).toBe("pinned");
+  });
+
+  it("builds another day's generation when GENOME_DATE is set", () => {
+    delete process.env.GENOME_SEED;
+    process.env.GENOME_DATE = "2026-12-25";
+    expect(getSiteGenome().seed).toBe("2026-12-25|latest");
+  });
+
+  it("ignores an unparseable GENOME_DATE", () => {
+    delete process.env.GENOME_SEED;
+    process.env.GENOME_DATE = "not-a-date";
+    expect(getSiteGenome().seed).toMatch(/^\d{4}-\d{2}-\d{2}\|latest$/);
   });
 });

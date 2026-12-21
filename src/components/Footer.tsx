@@ -13,6 +13,7 @@
  */
 import { content } from "@/lib/content";
 import type { Genome } from "@/lib/genome/genome";
+import { getSpecies } from "@/lib/genome/species";
 
 interface Props {
   /** This build's genome; shown as a small "generation" stamp. */
@@ -28,7 +29,7 @@ export default function Footer({ genome }: Props) {
           <p>&copy; {new Date().getFullYear()} {content.site.name}. All rights reserved.</p>
           {genome && (
             <p className="font-mono text-xs" title={`Seed: ${genome.seed}`}>
-              Generation {genome.generation} &middot; genome {genome.id}
+              Generation {genome.generation} &middot; {getSpecies(genome.species).name} &middot; genome {genome.id}
             </p>
           )}
         </div>
