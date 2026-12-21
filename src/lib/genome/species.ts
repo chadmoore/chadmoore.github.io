@@ -11,6 +11,9 @@
  * Newer species are picked more often, and a species older than
  * RETIRE_AFTER_DAYS drops out, so the site keeps drifting toward the
  * newest styles as fresh species are added to this list.
+ *
+ * New species normally arrive through the monthly species scout
+ * (.github/workflows/species-scout.yml), which opens a pull request.
  */
 import type { Rng } from "./prng";
 

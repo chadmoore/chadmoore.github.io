@@ -114,7 +114,9 @@ npm run lint:quality  # ESLint code-smell check (0 warnings allowed)
 
 ## Deployment
 
-Pushes to `main` auto-deploy via GitHub Actions to GitHub Pages. A daily scheduled run rebuilds the site so the design's genome rolls over each day. The workflow deletes `src/app/api/` before building, then exports static HTML. See `.github/workflows/deploy.yml`.
+Pushes to `main` auto-deploy via GitHub Actions to GitHub Pages. A daily scheduled run rebuilds the site so the design's genome rolls over each day.
+
+A monthly **species scout** (`.github/workflows/species-scout.yml`) runs Claude Code via [claude-code-action](https://github.com/anthropics/claude-code-action): it researches current web design, adds one new design species (and may retire a dated one), and opens a pull request for review. It needs an `ANTHROPIC_API_KEY` repository secret, is billed to that key, and never merges on its own. The workflow deletes `src/app/api/` before building, then exports static HTML. See `.github/workflows/deploy.yml`.
 
 ## Testing
 
