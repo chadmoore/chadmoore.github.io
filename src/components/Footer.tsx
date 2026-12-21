@@ -7,15 +7,31 @@
  *
  * If you're reading this in 2030 and the site still says the
  * right year, you're welcome.
+ *
+ * Also stamps the build's genome: which generation of the design
+ * you're looking at, and a short fingerprint of its seed.
  */
 import { content } from "@/lib/content";
+import type { Genome } from "@/lib/genome/genome";
 
-export default function Footer() {
+interface Props {
+  /** This build's genome; shown as a small "generation" stamp. */
+  genome?: Genome;
+}
+
+export default function Footer({ genome }: Props) {
   return (
     <footer className="border-t border-border py-8 mt-16">
       {/* Centered container matching the site's max-width */}
       <div className="max-w-5xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted">
-        <p>&copy; {new Date().getFullYear()} {content.site.name}. All rights reserved.</p>
+        <div className="flex flex-col items-center md:items-start gap-1">
+          <p>&copy; {new Date().getFullYear()} {content.site.name}. All rights reserved.</p>
+          {genome && (
+            <p className="font-mono text-xs" title={`Seed: ${genome.seed}`}>
+              Generation {genome.generation} &middot; genome {genome.id}
+            </p>
+          )}
+        </div>
         <div className="flex gap-6">
           <a
             href={`mailto:${content.site.links.email}`}

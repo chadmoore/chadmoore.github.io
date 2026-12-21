@@ -102,4 +102,17 @@ describe("Homepage", () => {
     render(<Home />);
     expect(screen.getByText("View Projects")).toBeInTheDocument();
   });
+
+  it("renders the generative hero backdrop", () => {
+    render(<Home />);
+    const art = screen.getByTestId("hero-art");
+    expect(art.querySelector("svg")).not.toBeNull();
+    expect(art.querySelector("canvas")).not.toBeNull();
+  });
+
+  it("gives each recent post a generated sigil", () => {
+    render(<Home />);
+    const link = screen.getByText("Test Post").closest("a");
+    expect(link?.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+  });
 });

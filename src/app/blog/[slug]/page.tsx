@@ -24,6 +24,7 @@ import Markdown from "@/components/Markdown";
 import DevEditLink from "@/components/DevEditLink";
 import { formatPostDate } from "@/lib/dates";
 import { siteConfig } from "@/lib/siteConfig";
+import PostSigil from "@/components/PostSigil";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -75,6 +76,7 @@ export default async function BlogPostPage({ params }: Props) {
 
       <article>
         <header className="mb-10">
+          <PostSigil slug={post.slug} tags={post.tags} className="w-16 h-16 mb-6" />
           <div className="flex items-baseline gap-3">
             <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
               {post.title}

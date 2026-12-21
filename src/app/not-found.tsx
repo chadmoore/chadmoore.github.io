@@ -31,7 +31,7 @@ export default function NotFound() {
 
       <Link
         href="/"
-        className="inline-block rounded-lg bg-accent px-6 py-3 text-sm font-medium text-white hover:bg-accent-hover transition-colors"
+        className="inline-block rounded-lg bg-accent px-6 py-3 text-sm font-medium text-on-accent hover:bg-accent-hover transition-colors"
       >
         Take me home
       </Link>

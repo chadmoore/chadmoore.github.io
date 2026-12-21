@@ -73,6 +73,23 @@ describe("BlogPage", () => {
     expect(screen.getByText("This is a test excerpt.")).toBeInTheDocument();
   });
 
+  it("draws a generated sigil for each post", () => {
+    mockedGetAllPosts.mockReturnValue([
+      {
+        slug: "sigil-post",
+        title: "Sigil Post",
+        date: "2026-02-20",
+        excerpt: "",
+        content: "",
+        tags: ["ai"],
+      },
+    ]);
+
+    render(<BlogPage />);
+    const link = screen.getByText("Sigil Post").closest("a");
+    expect(link?.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+  });
+
   it("links each post to its slug URL", () => {
     mockedGetAllPosts.mockReturnValue([
       {

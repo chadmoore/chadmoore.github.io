@@ -4,7 +4,7 @@
  * This wraps every route in the app with:
  *  - Google Fonts (Geist Sans + Geist Mono, loaded with zero layout shift)
  *  - Global CSS (Tailwind + our custom theme tokens)
- *  - Persistent <Header /> and <Footer /> so navigation is always available
+ *  - Persistent <Header /> and <Footer genome={genome} /> so navigation is always available
  *
  * The flex-col min-h-screen pattern ensures the footer hugs the bottom
  * even when page content is short. CSS grid would also work here, but
@@ -14,12 +14,14 @@
  * single page of the site. Treat it with the reverence it deserves.
  */
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Space_Grotesk, Fraunces } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { siteConfig } from "@/lib/siteConfig";
 import { content } from "@/lib/content";
+import { getSiteGenome } from "@/lib/genome/siteGenome";
+import { genomeCssVars } from "@/lib/genome/genome";
 
 /* Load Geist typeface family — Vercel's open-source font.
  * Using next/font guarantees self-hosting, font-display: swap,
@@ -32,6 +34,21 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+/* Alternate display faces the genome can pick for headings.
+ * preload: false — the browser only fetches a face once a heading
+ * actually uses it, so the faces the genome didn't pick cost nothing. */
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin"],
+  preload: false,
+});
+
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -66,8 +83,15 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // One genome per build: palette, radius and display face for every page.
+  const genome = getSiteGenome();
+
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      style={genomeCssVars(genome) as React.CSSProperties}
+      data-generation={genome.generation}
+    >
       {/*
         Dear curious developer: welcome to the source code.
         Yes, it's a static export. Yes, it's over-engineered for a
@@ -113,11 +137,11 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
+        className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${fraunces.variable} antialiased min-h-screen flex flex-col`}
       >
         <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <main className="flex-1 overflow-x-clip">{children}</main>
+        <Footer genome={genome} />
       </body>
     </html>
   );

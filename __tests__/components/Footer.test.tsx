@@ -38,3 +38,28 @@ describe("Footer", () => {
     expect(anchor).toHaveAttribute("target", "_blank");
   });
 });
+
+describe("Footer genome stamp", () => {
+  const genome = {
+    seed: "2026-12-21|post",
+    id: "a1b2c3",
+    generation: 303,
+    hue: 200,
+    accentHue: 20,
+    chroma: 0.15,
+    radiusRem: 0.5,
+    displayFont: "serif" as const,
+    tint: null,
+  };
+
+  it("shows the generation and genome id when given a genome", () => {
+    render(<Footer genome={genome} />);
+    expect(screen.getByText(/Generation 303/)).toBeInTheDocument();
+    expect(screen.getByText(/a1b2c3/)).toBeInTheDocument();
+  });
+
+  it("omits the stamp without a genome", () => {
+    render(<Footer />);
+    expect(screen.queryByText(/Generation/)).toBeNull();
+  });
+});

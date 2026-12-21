@@ -2,7 +2,8 @@
  * chadmoore.info — Global Styles
  *
  * Design philosophy: minimal and fast, with automatic dark / light
- * theming driven by the visitor's OS preference.
+ * theming driven by the visitor's OS preference — and a palette,
+ * radius and display face that evolve with the site's genome.
  *
  * Colors use @theme (non-inline) so Tailwind v4 utilities emit
  * var() references that respond to the dark-mode @media override.
@@ -14,27 +15,48 @@
 
 @import "tailwindcss";
 
-/* ── Light theme (default) ─────────────────────────────────────── */
+/* ── Genome inputs ─────────────────────────────────────────────────
+ * The build-time genome (src/lib/genome) writes these on <html>.
+ * The values here are only fallbacks for tests and tooling.
+ *   --g-hue        base hue for surfaces and text (OKLCH degrees)
+ *   --g-accent-hue hue for links, buttons and generated art
+ *   --g-chroma     accent saturation
+ *   --g-radius     corner radius for cards and buttons
+ *   --g-display    display typeface for headings
+ *   --drift        live hue offset set by <DriftLayer /> from local time
+ */
+:root {
+  --g-hue: 250;
+  --g-accent-hue: 250;
+  --g-chroma: 0.15;
+  --g-radius: 0.5rem;
+  --g-display: var(--font-geist-sans);
+  --drift: 0;
+  --h: calc(var(--g-hue) + var(--drift));
+  --ha: calc(var(--g-accent-hue) + var(--drift));
+}
+
+/* ── Light theme (default) ───────────────────────────────────────
+ * Every colour is derived from the genome in OKLCH, so lightness
+ * (and therefore contrast) stays fixed while the hue wanders.
+ * Using @theme (not inline) so utilities like bg-background emit
+ * var(--color-background) and follow the runtime overrides below.
+ */
 @theme {
-  /* --- Color System ---
-   * background  : page bg
-   * surface     : elevated cards and containers
-   * border      : subtle dividers
-   * muted       : secondary text
-   * accent      : interactive / highlight blue
-   *
-   * Using @theme (not inline) so utilities like bg-background emit
-   * var(--color-background) — enabling runtime dark ↔ light switching
-   * via the @media override below.
-   */
-  --color-background: #ffffff;
-  --color-foreground: #171717;
-  --color-muted: #5c6370;
-  --color-accent: #2563eb;
-  --color-accent-hover: #1d4ed8;
-  --color-surface: #f5f5f5;
-  --color-surface-hover: #e5e5e5;
-  --color-border: #e5e5e5;
+  --color-background: oklch(0.985 0.006 var(--h));
+  --color-foreground: oklch(0.2 0.02 var(--h));
+  --color-muted: oklch(0.48 0.025 var(--h));
+  --color-accent: oklch(0.5 var(--g-chroma) var(--ha));
+  --color-accent-hover: oklch(0.43 var(--g-chroma) var(--ha));
+  --color-surface: oklch(0.955 0.012 var(--h));
+  --color-surface-hover: oklch(0.925 0.016 var(--h));
+  --color-border: oklch(0.9 0.014 var(--h));
+  /* Text on solid accent fills (buttons). Flips to dark in dark mode. */
+  --color-on-accent: oklch(0.99 0.005 var(--ha));
+
+  /* Corner radii follow the genome (rounded-lg / rounded-xl / rounded-full untouched). */
+  --radius-lg: var(--g-radius);
+  --radius-xl: calc(var(--g-radius) * 1.5);
 
   /* --- Animation ---
    * Registered via @theme so `animate-zoom-in-elastic` becomes a
@@ -44,8 +66,9 @@
 }
 
 /* --- Typography ---
- * Geist Sans + Geist Mono — loaded via next/font in layout.tsx
- * so we get zero layout shift and optimal font rendering.
+ * Geist Sans + Geist Mono for body and code; the genome picks the
+ * display face for headings (Geist, Space Grotesk, Fraunces or Geist Mono).
+ * All loaded via next/font in layout.tsx.
  *
  * Using @theme inline here because these reference other var() values
  * (from next/font) that can't be registered via @property.
@@ -53,19 +76,28 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--g-display);
 }
 
 /* ── Dark theme (OS preference) ────────────────────────────────── */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-background: #0a0a0a;
-    --color-foreground: #ededed;
-    --color-muted: #888888;
-    --color-accent: #3b82f6;
-    --color-accent-hover: #60a5fa;
-    --color-surface: #141414;
-    --color-surface-hover: #1e1e1e;
-    --color-border: #262626;
+    --color-background: oklch(0.155 0.014 var(--h));
+    --color-foreground: oklch(0.94 0.01 var(--h));
+    --color-muted: oklch(0.7 0.02 var(--h));
+    --color-accent: oklch(0.74 var(--g-chroma) var(--ha));
+    --color-accent-hover: oklch(0.82 var(--g-chroma) var(--ha));
+    --color-surface: oklch(0.2 0.016 var(--h));
+    --color-surface-hover: oklch(0.24 0.02 var(--h));
+    --color-border: oklch(0.29 0.02 var(--h));
+    --color-on-accent: oklch(0.16 0.02 var(--ha));
+  }
+}
+
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--g-display), var(--font-geist-sans), Arial, sans-serif;
   }
 }
 
@@ -78,7 +110,7 @@ body {
 /* Good taste extends to text selection. */
 ::selection {
   background: var(--color-accent);
-  color: white;
+  color: var(--color-on-accent);
 }
 
 /* Finite pulse: opacity throb ×3, then hold solid. */

@@ -11,6 +11,9 @@
  *    content.json so they're editable from the admin panel.
  *    Each card maps an icon identifier to an inline SVG.
  *
+ *    Behind it sits the generative backdrop: a flow field grown from
+ *    the build's genome, with a live particle trace on top.
+ *
  * 3. Recent posts — The latest 3 blog posts, pulled at build time.
  *    Only renders if the blog section is enabled AND posts exist.
  *    A "View all" link takes visitors to the full blog index.
@@ -24,6 +27,10 @@ import { siteConfig, cvSlug, cvDisplayLabel } from "@/lib/siteConfig";
 import { formatPostDate } from "@/lib/dates";
 import { content } from "@/lib/content";
 import { ArrowLeftRight, Shield, Building2 } from "lucide-react";
+import GenerativeHero from "@/components/GenerativeHero";
+import DriftLayer from "@/components/DriftLayer";
+import PostSigil from "@/components/PostSigil";
+import { getSiteGenome } from "@/lib/genome/siteGenome";
 
 /** Map icon identifiers from content.json to Lucide icon components. */
 const featureIcons: Record<string, React.ReactNode> = {
@@ -35,11 +42,21 @@ const featureIcons: Record<string, React.ReactNode> = {
 export default function Home() {
   // Only fetch posts if the blog is enabled — no wasted I/O
   const recentPosts = siteConfig.sections.blog ? getAllPosts().slice(0, 3) : [];
+  const genome = getSiteGenome();
 
   return (
     <div className="max-w-5xl mx-auto px-6">
       {/* Hero */}
-      <section className="py-24 md:py-32">
+      <section className="relative isolate py-24 md:py-32">
+        {/* Generated backdrop: static flow field from the build's genome,
+            plus a short live particle trace drawn on top in the browser. */}
+        <div
+          data-testid="hero-art"
+          className="pointer-events-none absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 -z-10 [mask-image:linear-gradient(to_right,transparent_5%,black_55%)]"
+        >
+          <GenerativeHero seed={genome.seed} className="absolute inset-0 w-full h-full" />
+          <DriftLayer seed={genome.seed} accentHue={genome.accentHue} chroma={genome.chroma} />
+        </div>
         <p className="text-accent font-mono text-sm mb-4">{content.home.greeting}</p>
         <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-4">
           {siteConfig.name}
@@ -51,7 +68,7 @@ export default function Home() {
           {siteConfig.sections.projects && (
             <Link
               href="/projects"
-              className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors"
+              className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-6 py-3 rounded-lg text-sm font-medium transition-colors"
             >
               View Projects
             </Link>
@@ -62,7 +79,7 @@ export default function Home() {
               className={`inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-medium transition-colors ${
                 siteConfig.sections.projects
                   ? "border border-border hover:border-accent text-muted hover:text-accent"
-                  : "bg-accent hover:bg-accent-hover text-white"
+                  : "bg-accent hover:bg-accent-hover text-on-accent"
               }`}
             >
               About Me
@@ -113,7 +130,8 @@ export default function Home() {
                 href={`/blog/${post.slug}`}
                 className="group flex flex-col md:flex-row md:items-baseline md:justify-between gap-1 py-4 border-b border-border hover:bg-surface-hover -mx-4 px-4 rounded-lg transition-colors"
               >
-                <span className="font-medium group-hover:text-accent transition-colors">
+                <span className="flex items-center gap-3 font-medium group-hover:text-accent transition-colors">
+                  <PostSigil slug={post.slug} tags={post.tags} className="w-6 h-6" />
                   {post.title}
                 </span>
                 <time className="text-sm text-muted shrink-0 font-mono">

@@ -5,6 +5,7 @@
  * and renders them as a clean, scannable list.
  *
  * Each entry shows:
+ *  - The post's generated sigil (unique per slug, coloured by topic)
  *  - Title (linked to the full post)
  *  - Date in a monospaced font for alignment
  *  - Excerpt (clamped to 2 lines)
@@ -24,6 +25,7 @@ import { getAllPosts } from "@/lib/blog";
 import DevEditLink from "@/components/DevEditLink";
 import { formatPostDate } from "@/lib/dates";
 import { content } from "@/lib/content";
+import PostSigil from "@/components/PostSigil";
 
 export const metadata: Metadata = {
   title: `${content.blog.heading} | ${content.site.name}`,
@@ -65,8 +67,10 @@ export default function BlogPage() {
             <div key={post.slug} className="group py-6 border-b border-border hover:bg-surface-hover -mx-4 px-4 rounded-lg transition-colors">
               <Link
                 href={`/blog/${post.slug}`}
-                className="block"
+                className="flex gap-4"
               >
+                <PostSigil slug={post.slug} tags={post.tags} className="w-10 h-10 mt-1" />
+                <div className="flex-1 min-w-0">
                 <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-1 mb-2">
                   <h2 className="text-lg font-semibold group-hover:text-accent transition-colors">
                     {post.title}
@@ -88,6 +92,7 @@ export default function BlogPage() {
                     ))}
                   </div>
                 )}
+                </div>
               </Link>
               <DevEditLink slug={post.slug} />
             </div>
