@@ -34,3 +34,6 @@
 - The README hardcodes the test count in two places — keep both current whenever the count changes:
   - Development section: `npm test # <N> tests across <S> suites`
   - Testing section prose: `Jest + React Testing Library with <N> tests...`
+
+## Design species
+- The site's look comes from dated design species in `src/lib/genome/species.ts`, each with a homepage in `src/components/species/`. To add or retire one (e.g. the monthly species scout), follow `docs/species-scout.md`. Every species needs an `added` date (ISO, the day it is added); never edit an existing species' date.

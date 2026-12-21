@@ -50,8 +50,9 @@ only if new species keep arriving. Your job this month is to add one.
    no new problems. Update the README's test counts and the species
    list in its "Generative, Evolving Design" section.
 
-6. Commit on a new branch named species/<id>-<today>, push it, and open a
-   pull request against the default branch. The PR
+6. Commit on a new branch named style/YYYY-MM (this month), push it, and
+   open a pull request against the default branch (or against
+   generative-redesign if the style system isn't on the default branch yet). The PR
    description should say what the species looks like, which current
    design work inspired it (name the sources), and which species, if
    any, was retired. Do not merge anything.
