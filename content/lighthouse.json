@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-04-08T18:59:23.916Z",
+  "timestamp": "2026-12-21T15:47:32.586Z",
   "pages": [
     {
       "url": "/",
@@ -32,8 +32,8 @@
       "url": "/projects",
       "scores": {
         "performance": 100,
-        "accessibility": 100,
-        "bestPractices": 100,
+        "accessibility": 91,
+        "bestPractices": 96,
         "seo": 100
       }
     },
@@ -48,10 +48,10 @@
     }
   ],
   "reportLinks": {
-    "https://chadmoore.info/": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1775674760486-60086.report.html",
-    "https://chadmoore.info/about": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1775674760895-33932.report.html",
-    "https://chadmoore.info/blog": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1775674761186-57432.report.html",
-    "https://chadmoore.info/projects": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1775674761449-73525.report.html",
-    "https://chadmoore.info/resume": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1775674761765-48218.report.html"
+    "https://chadmoore.info/": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1797868048271-70967.report.html",
+    "https://chadmoore.info/about": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1797868048870-64339.report.html",
+    "https://chadmoore.info/blog": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1797868049765-65156.report.html",
+    "https://chadmoore.info/projects": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1797868050368-53803.report.html",
+    "https://chadmoore.info/resume": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1797868050971-90939.report.html"
   }
 }
