@@ -13,7 +13,7 @@
  * newest styles as fresh species are added to this list.
  *
  * New species normally arrive through the monthly species scout
- * (.github/workflows/species-scout.yml), which opens a pull request.
+ * (docs/species-scout.md), which opens a pull request.
  */
 import type { Rng } from "./prng";
 
