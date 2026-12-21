@@ -21,7 +21,7 @@ export default function AuroraHome({ genome, posts }: SpeciesHomeProps) {
       <section className="relative isolate py-24 md:py-36 text-center">
         <HeroArt
           genome={genome}
-          className="absolute inset-0 -z-10 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]"
+          className="absolute inset-0 -z-10 opacity-85 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_85%)]"
         />
         <p className="font-mono text-sm text-accent">{content.home.greeting}</p>
         <h1 className="font-display text-[clamp(3rem,9vw,7.5rem)] font-semibold tracking-tight leading-[0.95] mt-3 bg-[linear-gradient(100deg,var(--color-foreground)_20%,var(--color-accent)_50%,var(--color-foreground)_80%)] bg-clip-text text-transparent">

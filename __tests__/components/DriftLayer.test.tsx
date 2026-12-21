@@ -2,7 +2,7 @@
  * Tests for src/components/DriftLayer.tsx
  */
 import { render } from "@testing-library/react";
-import DriftLayer from "@/components/DriftLayer";
+import DriftLayer, { traceColor } from "@/components/DriftLayer";
 
 function mockReducedMotion(reduce: boolean) {
   Object.defineProperty(window, "matchMedia", {
@@ -46,5 +46,21 @@ describe("DriftLayer", () => {
     mockReducedMotion(true);
     render(<DriftLayer seed="abc" accentHue={200} chroma={0.15} />);
     expect(document.documentElement.style.getPropertyValue("--drift")).not.toBe("");
+  });
+});
+
+describe("traceColor", () => {
+  it("is brighter on dark pages than on light ones", () => {
+    const light = Number(traceColor(200, 0.15, 0, false).match(/oklch\(([\d.]+)/)![1]);
+    const dark = Number(traceColor(200, 0.15, 0, true).match(/oklch\(([\d.]+)/)![1]);
+    expect(dark).toBeGreaterThan(light);
+  });
+
+  it("applies the drift to the hue", () => {
+    expect(traceColor(200, 0.15, 10, true)).toMatch(/ 210\)$/);
+  });
+
+  it("caps chroma", () => {
+    expect(traceColor(200, 0.3, 0, true)).toContain(" 0.250 ");
   });
 });

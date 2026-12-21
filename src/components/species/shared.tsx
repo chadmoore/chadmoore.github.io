@@ -55,7 +55,7 @@ export function HeroArt({ genome, className = "", lines, weight }: HeroArtProps)
   return (
     <div data-testid="hero-art" aria-hidden="true" className={`pointer-events-none ${className}`}>
       <GenerativeHero seed={genome.seed} lines={lines} weight={weight} className="absolute inset-0 w-full h-full" />
-      <DriftLayer seed={genome.seed} accentHue={genome.accentHue} chroma={genome.chroma} />
+      <DriftLayer seed={genome.seed} accentHue={genome.accentHue} chroma={genome.chroma} weight={weight} />
     </div>
   );
 }
