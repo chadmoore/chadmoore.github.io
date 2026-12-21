@@ -1,7 +1,7 @@
 /**
  * Tests for src/lib/genome/drift.ts
  */
-import { driftDegrees, driftSeed, MAX_DRIFT_DEGREES } from "@/lib/genome/drift";
+import { driftDegrees, driftSeed, MAX_DRIFT_DEGREES, particleExpired } from "@/lib/genome/drift";
 
 const at = (h: number, m = 0) => new Date(2026, 11, 21, h, m);
 
@@ -32,5 +32,22 @@ describe("driftSeed", () => {
 
   it("changes from one day to the next", () => {
     expect(driftSeed("abc", new Date(2026, 11, 22))).not.toBe(driftSeed("abc", at(9)));
+  });
+});
+
+describe("particleExpired", () => {
+  const p = { x: 50, y: 50, age: 10, life: 100 };
+
+  it("keeps a live particle on the canvas", () => {
+    expect(particleExpired(p, 100, 100)).toBe(false);
+  });
+
+  it("respawns a particle that outlived its lifespan", () => {
+    expect(particleExpired({ ...p, age: 100 }, 100, 100)).toBe(true);
+  });
+
+  it("respawns a particle that left the canvas", () => {
+    expect(particleExpired({ ...p, x: -1 }, 100, 100)).toBe(true);
+    expect(particleExpired({ ...p, y: 101 }, 100, 100)).toBe(true);
   });
 });

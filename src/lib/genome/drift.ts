@@ -21,3 +21,22 @@ export function driftSeed(genomeSeed: string, date: Date): string {
   const local = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
   return `${genomeSeed}|${local}`;
 }
+
+/** A particle in the live flow-field trace. */
+export interface DriftParticle {
+  x: number;
+  y: number;
+  /** Frames lived so far. */
+  age: number;
+  /** Frames this particle lives before it respawns somewhere new. */
+  life: number;
+}
+
+/**
+ * True when a particle should respawn: it left the canvas or outlived its
+ * lifespan. Respawning on a lifespan keeps particles from piling up in the
+ * field's sinks, so the motion keeps covering the whole artwork.
+ */
+export function particleExpired(p: DriftParticle, width: number, height: number): boolean {
+  return p.age >= p.life || p.x < 0 || p.y < 0 || p.x > width || p.y > height;
+}

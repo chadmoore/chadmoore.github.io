@@ -34,7 +34,7 @@ The site's look is grown, not picked. Three layers, all in `src/lib/genome/`:
 - **Design species** (`species.ts`, `components/species/`): each generation is born into a whole-site style — Editorial, Bento, Terminal, Aurora or Poster — with its own homepage composition, colour scheme, type families and page backdrop. The pick never repeats the previous day's species. Every species carries the date it was added; newer species are picked more often and old ones retire after a year, so adding a species keeps the site tracking current design.
 - **Build-time genome** (`genome.ts`, `siteGenome.ts`): every build seeds a PRNG from the UTC day plus the newest post's slug, picks the species, then mutates hue, accent, chroma, radius and display face within the species' ranges. These land as CSS custom properties and `data-species` / `data-scheme` attributes on `<html>`; `globals.css` derives the OKLCH palette and the species' shell styling from them. The deploy workflow also runs daily, so each day is a new generation (shown in the footer). Set `GENOME_SEED` to pin a look, or `GENOME_DATE=YYYY-MM-DD` to build another day's generation.
 - **Post-driven art** (`topics.ts`, `art.ts`): each post gets a sigil grown from its slug and coloured by topic (AI → cyan, sci-fi → violet, gaming → magenta). Recent topics, weighted toward the newest, pull the site's hue toward their colour, so a run of posts on one beat visibly tints everything.
-- **Live drift** (`drift.ts`, `components/DriftLayer.tsx`): in the browser, `--drift` shifts the hue through the visitor's local day, and a short particle trace draws over the homepage's static flow-field art, then stops. Reduced-motion visitors get the colour drift only.
+- **Live drift** (`drift.ts`, `components/DriftLayer.tsx`): in the browser, `--drift` shifts the hue through the visitor's local day, and a continuous particle trace flows over the homepage's static art (pausing offscreen). Reduced-motion visitors get the colour drift only.
 
 The hero art and sigils are server-rendered SVG, so the only client JavaScript added is the small drift layer.
 
@@ -107,7 +107,7 @@ Content here...
 ```bash
 npm install
 npm run dev       # http://localhost:3000 (with admin panel + API routes)
-npm test          # 470 tests across 38 suites
+npm test          # 473 tests across 38 suites
 npm run build     # static export to ./out
 npm run lint:quality  # ESLint code-smell check (0 warnings allowed)
 ```
@@ -120,7 +120,7 @@ A monthly **species scout** keeps the design current: a Claude Duet scheduled ta
 
 ## Testing
 
-Jest + React Testing Library with 470 tests across 38 suites mirroring the `src/` structure. Mocking strategy: `fs` and `gray-matter` mocked in content tests, `child_process` mocked for git publish tests, `next/link`, `next/navigation`, and `@/lib/siteConfig` mocked in component tests. `siteConfig` is mocked via `jest.requireActual` so component behavior tests stay isolated from admin-panel content changes.
+Jest + React Testing Library with 473 tests across 38 suites mirroring the `src/` structure. Mocking strategy: `fs` and `gray-matter` mocked in content tests, `child_process` mocked for git publish tests, `next/link`, `next/navigation`, and `@/lib/siteConfig` mocked in component tests. `siteConfig` is mocked via `jest.requireActual` so component behavior tests stay isolated from admin-panel content changes.
 
 | Suite | Description |
 | --- | --- |
