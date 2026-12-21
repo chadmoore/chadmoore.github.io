@@ -4,6 +4,10 @@ on:
   push:
     branches: ["main"]
   workflow_dispatch:
+  # Daily rebuild: the design genome is seeded by the build date,
+  # so each day ships a new generation of the site's look.
+  schedule:
+    - cron: "17 6 * * *"
 
 permissions:
   contents: read
