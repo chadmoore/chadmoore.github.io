@@ -43,3 +43,6 @@ yarn-error.log*
 /input
 next-env.d.ts
 CODEBASE_REVIEW.*
+
+# design archive checkout (deploy workflow)
+/.design-archive/

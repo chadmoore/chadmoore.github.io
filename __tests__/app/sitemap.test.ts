@@ -46,6 +46,12 @@ describe("sitemap", () => {
     expect(urls).toContain("https://example.com/projects");
   });
 
+  it("includes the design archive", () => {
+    const result = sitemap();
+    const archive = result.find((e) => e.url === "https://example.com/archive");
+    expect(archive?.changeFrequency).toBe("daily");
+  });
+
   it("includes blog post URLs derived from getAllPosts", () => {
     mockedGetAllPosts.mockReturnValue([
       {

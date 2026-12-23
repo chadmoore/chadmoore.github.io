@@ -20,8 +20,10 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { siteConfig } from "@/lib/siteConfig";
 import { content } from "@/lib/content";
-import { getSiteGenome } from "@/lib/genome/siteGenome";
+import { dayOf, getSiteGenome, siteBuildDate } from "@/lib/genome/siteGenome";
 import { genomeCssVars } from "@/lib/genome/genome";
+import { entryFromGenome } from "@/lib/genome/archive";
+import { genomeMetaContent, GENOME_META_NAME } from "@/lib/genome/freeze";
 
 /* Load Geist typeface family — Vercel's open-source font.
  * Using next/font guarantees self-hosting, font-display: swap,
@@ -98,7 +100,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   // One genome per build: palette, radius and display face for every page.
-  const genome = getSiteGenome();
+  const buildDate = siteBuildDate();
+  const genome = getSiteGenome(buildDate);
 
   return (
     <html
@@ -116,6 +119,9 @@ export default function RootLayout({
         If you found this, say hi: chad@chadmoore.info
       */}
       <head>
+        {/* Genome stamp: scripts/archive-design.ts reads this back to file
+           the day's look in the design archive (/archive). */}
+        <meta name={GENOME_META_NAME} content={genomeMetaContent(entryFromGenome(genome, dayOf(buildDate)))} />
         {/* Preload avatar so it's cached before the About page renders */}
         <link rel="preload" href="/avatar.png" as="image" />
         {/* Structured data — helps search engines understand who this is */}

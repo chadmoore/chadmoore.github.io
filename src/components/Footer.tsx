@@ -9,8 +9,10 @@
  * right year, you're welcome.
  *
  * Also stamps the build's genome: which generation of the design
- * you're looking at, and a short fingerprint of its seed.
+ * you're looking at, and a short fingerprint of its seed. The stamp
+ * links to /archive, where every past generation is kept.
  */
+import Link from "next/link";
 import { content } from "@/lib/content";
 import type { Genome } from "@/lib/genome/genome";
 import { getSpecies } from "@/lib/genome/species";
@@ -29,7 +31,9 @@ export default function Footer({ genome }: Props) {
           <p>&copy; {new Date().getFullYear()} {content.site.name}. All rights reserved.</p>
           {genome && (
             <p className="font-mono text-xs" title={`Seed: ${genome.seed}`}>
-              Generation {genome.generation} &middot; {getSpecies(genome.species).name} &middot; genome {genome.id}
+              <Link href="/archive" className="hover:text-accent transition-colors">
+                Generation {genome.generation} &middot; {getSpecies(genome.species).name} &middot; genome {genome.id}
+              </Link>
             </p>
           )}
         </div>

@@ -10,7 +10,8 @@ on:
     - cron: "17 6 * * *"
 
 permissions:
-  contents: read
+  # write: the build pushes each day's frozen design to the design-archive branch
+  contents: write
   pages: write
   id-token: write
 
@@ -34,10 +35,44 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The design archive (every past generation of the site's look) lives
+      # on its own branch so main's history stays small. Check it out beside
+      # the build; on the very first run the branch doesn't exist yet.
+      - name: Check out design archive
+        run: |
+          if git ls-remote --exit-code --heads origin design-archive > /dev/null; then
+            git fetch --depth=1 origin design-archive:design-archive
+            git worktree add .design-archive design-archive
+          else
+            git worktree add --orphan -b design-archive .design-archive
+          fi
+
       - name: Build
+        env:
+          DESIGN_ARCHIVE_DIR: ${{ github.workspace }}/.design-archive
         run: |
           rm -rf src/app/api
           STATIC_EXPORT=1 npm run build
+
+      # Freeze today's homepage into the archive, then copy the whole archive
+      # into out/archive so it ships with the site (scripts/archive-design.ts).
+      - name: Archive today's design
+        run: npx tsx scripts/archive-design.ts --out out --archive .design-archive
+
+      # Saving the archive must never block a deploy, so a failed push only warns.
+      - name: Save design archive
+        continue-on-error: true
+        working-directory: .design-archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Design archive unchanged."
+          else
+            git commit -m "archive: design for $(date -u +%F)"
+            git push origin design-archive
+          fi
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

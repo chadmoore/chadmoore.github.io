@@ -11,6 +11,7 @@ Personal homepage built with Next.js, React, and Tailwind CSS. Deployed to GitHu
 - **Blog** — Markdown-based blog (posts in `content/blog/`)
 - **CV** — Resume powered by `content/content.json` with AI-tagged skill highlights
 - **Projects** — GitHub repos via API (currently soft-launched behind a feature flag)
+- **Design archive** (`/archive`) — every daily generation of the site's design, kept as it looked on the day
 
 ## How It Works
 
@@ -37,6 +38,23 @@ The site's look is grown, not picked. Three layers, all in `src/lib/genome/`:
 - **Live drift** (`drift.ts`, `components/DriftLayer.tsx`): in the browser, `--drift` shifts the hue through the visitor's local day, and a short particle trace draws over the homepage's static flow-field art, then stops. Reduced-motion visitors get the colour drift only.
 
 The hero art and sigils are server-rendered SVG, so the only client JavaScript added is the small drift layer.
+
+### Design Archive
+
+Each generation only lives for a day, and species retire after a year (and may be deleted from the code), so an old look can't simply be recomputed later. Instead every deploy keeps one:
+
+- The layout stamps each page with its genome (`<meta name="genome-archive">`).
+- After the build, `scripts/archive-design.ts` freezes `out/index.html` into a self-contained page (`src/lib/genome/freeze.ts`): scripts stripped (only the live drift trace is lost), fonts copied to `/archive/_media/`, `noindex`, and a small banner naming the day, generation and species.
+- Frozen pages, fonts and `manifest.json` (the genome of every day, `src/lib/genome/archive.ts`) are committed to the orphan **`design-archive`** branch, which the deploy workflow checks out into `.design-archive/`, and copied into `out/archive/` so they ship with the site at `/archive/<YYYY-MM-DD>`.
+- `/archive` (`src/app/archive/page.tsx`) lists them newest first with a live preview, swatches and today's look on top. The footer's generation stamp links there.
+- If the look changes during a day (a new post re-seeds the genome), both are kept; the later one is `/archive/<day>-<genome id>`.
+
+To backfill a missed day, rebuild it and archive it as rebuilt (an exact copy as long as the posts haven't changed since):
+
+```bash
+GENOME_DATE=2026-12-21 STATIC_EXPORT=1 npx next build
+npx tsx scripts/archive-design.ts --archive .design-archive --rebuilt
+```
 
 ### Feature Flags
 
@@ -107,28 +125,28 @@ Content here...
 ```bash
 npm install
 npm run dev       # http://localhost:3000 (with admin panel + API routes)
-npm test          # 470 tests across 38 suites
+npm test          # 522 tests across 44 suites
 npm run build     # static export to ./out
 npm run lint:quality  # ESLint code-smell check (0 warnings allowed)
 ```
 
 ## Deployment
 
-Pushes to `main` auto-deploy via GitHub Actions to GitHub Pages. A daily scheduled run rebuilds the site so the design's genome rolls over each day.
+Pushes to `main` auto-deploy via GitHub Actions to GitHub Pages. A daily scheduled run rebuilds the site so the design's genome rolls over each day, and every deploy files that day's look in the design archive (pushed to the `design-archive` branch, so the build job needs `contents: write`).
 
 A monthly **species scout** keeps the design current: a Claude Duet scheduled task follows [`docs/species-scout.md`](docs/species-scout.md) to research current web design, add one new design species (and maybe retire a dated one), and open a pull request for review. It never merges on its own. The workflow deletes `src/app/api/` before building, then exports static HTML. See `.github/workflows/deploy.yml`.
 
 ## Testing
 
-Jest + React Testing Library with 470 tests across 38 suites mirroring the `src/` structure. Mocking strategy: `fs` and `gray-matter` mocked in content tests, `child_process` mocked for git publish tests, `next/link`, `next/navigation`, and `@/lib/siteConfig` mocked in component tests. `siteConfig` is mocked via `jest.requireActual` so component behavior tests stay isolated from admin-panel content changes.
+Jest + React Testing Library with 522 tests across 44 suites mirroring the `src/` structure. Mocking strategy: `fs` and `gray-matter` mocked in content tests, `child_process` mocked for git publish tests, `next/link`, `next/navigation`, and `@/lib/siteConfig` mocked in component tests. `siteConfig` is mocked via `jest.requireActual` so component behavior tests stay isolated from admin-panel content changes.
 
 | Suite | Description |
 | --- | --- |
-| `app/` | Page-level smoke tests (7 suites) |
-| `components/` | species homepages (via `app/home`), `DevEditLink`, `DriftLayer`, `Footer`, `GenerativeHero`, `Header`, `Markdown`, `PostSigil`, `ProjectsList`, `SkillsGrid`, `TogglePill` |
+| `app/` | Page-level smoke tests (8 suites) |
+| `components/` | species homepages (via `app/home`), `ArchiveCard`, `DevEditLink`, `DriftLayer`, `Footer`, `GenerativeHero`, `Header`, `Markdown`, `PostSigil`, `ProjectsList`, `SkillsGrid`, `TogglePill` |
 | `content/` | CV JSON data shape |
-| `lib/` | `admin`, `blog`, `dates`, `linkedin`, `siteConfig`, `skills`, `genome/*` (PRNG, species, genome, topics, art, drift) |
-| `scripts/` | PDF generation from CV data |
+| `lib/` | `admin`, `blog`, `dates`, `linkedin`, `siteConfig`, `skills`, `genome/*` (PRNG, species, genome, topics, art, drift, archive, freeze, archive manifest) |
+| `scripts/` | PDF generation from CV data, design archive step |
 
 ## Code Quality
 

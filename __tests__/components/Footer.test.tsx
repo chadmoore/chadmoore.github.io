@@ -61,6 +61,11 @@ describe("Footer genome stamp", () => {
     expect(screen.getByText(/Terminal/)).toBeInTheDocument();
   });
 
+  it("links the stamp to the design archive", () => {
+    render(<Footer genome={genome} />);
+    expect(screen.getByText(/Generation 303/).closest("a")).toHaveAttribute("href", "/archive");
+  });
+
   it("omits the stamp without a genome", () => {
     render(<Footer />);
     expect(screen.queryByText(/Generation/)).toBeNull();

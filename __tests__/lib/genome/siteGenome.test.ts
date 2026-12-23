@@ -7,7 +7,7 @@ jest.mock("@/lib/blog", () => ({
   ],
 }));
 
-import { getSiteGenome } from "@/lib/genome/siteGenome";
+import { dayOf, getSiteGenome, siteBuildDate } from "@/lib/genome/siteGenome";
 
 const day = new Date("2026-12-21T12:00:00Z");
 
@@ -43,5 +43,25 @@ describe("getSiteGenome", () => {
     delete process.env.GENOME_SEED;
     process.env.GENOME_DATE = "not-a-date";
     expect(getSiteGenome().seed).toMatch(/^\d{4}-\d{2}-\d{2}\|latest$/);
+  });
+});
+
+describe("siteBuildDate and dayOf", () => {
+  afterEach(() => {
+    delete process.env.GENOME_DATE;
+  });
+
+  it("follows GENOME_DATE when set", () => {
+    process.env.GENOME_DATE = "2026-12-25";
+    expect(dayOf(siteBuildDate())).toBe("2026-12-25");
+  });
+
+  it("falls back to now for an unreadable GENOME_DATE", () => {
+    process.env.GENOME_DATE = "not-a-date";
+    expect(dayOf(siteBuildDate())).toBe(new Date().toISOString().slice(0, 10));
+  });
+
+  it("gives the UTC day of a date", () => {
+    expect(dayOf(new Date("2026-12-23T23:30:00Z"))).toBe("2026-12-23");
   });
 });

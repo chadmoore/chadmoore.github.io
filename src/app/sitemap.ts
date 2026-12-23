@@ -10,6 +10,7 @@
  *   0.9 — Blog index (frequently updated)
  *   0.8 — Static section pages
  *   0.7 — Individual blog posts
+ *   0.5 — Design archive (a new entry every day)
  */
 import type { MetadataRoute } from "next";
 import { getAllPosts } from "@/lib/blog";
@@ -65,6 +66,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     });
   }
+
+  staticPages.push({
+    url: `${base}/archive`,
+    lastModified: now,
+    changeFrequency: "daily",
+    priority: 0.5,
+  });
 
   const posts = getAllPosts();
   const blogPages: MetadataRoute.Sitemap = posts.map((post) => ({
