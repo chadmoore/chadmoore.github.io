@@ -27,8 +27,13 @@ function readEntry(doc: Document): ArchiveEntry | null {
   }
 }
 
-/** Starts the drift on every hero canvas of an archived page. Returns how many started. */
-export function bootArchiveDrift(doc: Document): number {
+/**
+ * Starts the drift on every hero canvas of an archived page. Returns how
+ * many started. Archive thumbnails load pages with ?still and stay still,
+ * so a page of cards never has several animations running at once.
+ */
+export function bootArchiveDrift(doc: Document, search = ""): number {
+  if (new URLSearchParams(search).has("still")) return 0;
   const entry = readEntry(doc);
   if (!entry) return 0;
   const canvases = Array.from(doc.querySelectorAll<HTMLCanvasElement>('[data-testid="hero-art"] canvas'));

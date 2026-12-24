@@ -4,7 +4,8 @@
  * Shows a live, scaled-down preview of that day's frozen homepage (a
  * lazy iframe, so only cards near the viewport load), its date,
  * generation and species, and two swatches of its colours. The whole
- * card links to the frozen page; the frame itself is inert.
+ * card links to the frozen page; the frame itself is inert, and loads the
+ * page with ?still so its moving lines stay still in the grid.
  *
  * Archived pages are plain HTML files, not app routes, so this uses a
  * normal <a> rather than next/link.
@@ -30,7 +31,7 @@ export default function ArchiveCard({ entry, isToday = false }: Props) {
     <article className="group relative overflow-hidden rounded-xl border border-border transition-colors hover:border-accent focus-within:border-accent">
       <div className="relative aspect-[16/10] overflow-hidden bg-surface-hover">
         <iframe
-          src={href}
+          src={`${href}?still`}
           title={`Preview of the ${date} design`}
           loading="lazy"
           tabIndex={-1}

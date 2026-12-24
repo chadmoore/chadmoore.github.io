@@ -5,7 +5,7 @@
 import { bootArchiveDrift } from "./archiveDrift";
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => bootArchiveDrift(document));
+  document.addEventListener("DOMContentLoaded", () => bootArchiveDrift(document, location.search));
 } else {
-  bootArchiveDrift(document);
+  bootArchiveDrift(document, location.search);
 }

@@ -55,6 +55,12 @@ describe("bootArchiveDrift", () => {
     expect(start.mock.calls[1][1].weight).toBe(1);
   });
 
+  it("stays still inside archive thumbnails (?still)", () => {
+    page(entry, "<canvas></canvas>");
+    expect(bootArchiveDrift(document, "?still")).toBe(0);
+    expect(start).not.toHaveBeenCalled();
+  });
+
   it("does nothing on a page without a genome stamp", () => {
     page(null, "<canvas></canvas>");
     expect(bootArchiveDrift(document)).toBe(0);
