@@ -23,6 +23,9 @@ only if new species keep arriving. Your job this month is to add one.
 
 2. Design one new species that is attractive, contemporary and clearly
    different from the existing ones in composition, not just colour.
+   Chad's aim, in his words: "thoughtfully designed while being
+   generated so it is cool and clever and looks great". The generated
+   parts should feel intentional, never like a demo of a generator.
    Pick a short lowercase id and a display name.
 
 3. Implement it, following AGENTS.md (TDD, Tailwind v4, Lucide icons
