@@ -36,11 +36,11 @@ export interface DriftTuning {
 
 /** The tuning the site ships with. */
 export const DEFAULT_TUNING: DriftTuning = {
-  particles: 90,
-  speed: 1.6,
-  lineWidth: 1.6,
-  alpha: 0.85,
-  fade: 0.035,
+  particles: 70,
+  speed: 1.0,
+  lineWidth: 1.25,
+  alpha: 0.55,
+  fade: 0.025,
 };
 
 export interface DriftOptions {
