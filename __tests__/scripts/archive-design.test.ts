@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { join } from "path";
 import { tmpdir } from "os";
 import { archiveBuild } from "../../scripts/archive-design";
-import { genomeMetaContent, GENOME_META_NAME } from "../../src/lib/genome/freeze";
+import { ARCHIVE_DRIFT_SCRIPT, genomeMetaContent, GENOME_META_NAME } from "../../src/lib/genome/freeze";
 import type { ArchiveEntry } from "../../src/lib/genome/archive";
 
 const entry: ArchiveEntry = {
@@ -108,6 +108,36 @@ describe("archiveBuild", () => {
     writeFileSync(join(archiveDir, ".git", "HEAD"), "ref");
     archiveBuild({ outDir, archiveDir });
     expect(existsSync(join(outDir, "archive", ".git"))).toBe(false);
+  });
+
+  it("ships archived days with the live drift script, so they move too", () => {
+    archiveBuild({ outDir, archiveDir });
+    const published = readFileSync(join(outDir, "archive", "2026-12-23.html"), "utf8");
+    expect(published).toContain(`<script src="${ARCHIVE_DRIFT_SCRIPT}" defer></script>`);
+    const bundle = readFileSync(join(outDir, "archive", "_media", "drift.js"), "utf8");
+    expect(bundle).toContain("genome-archive");
+    expect(bundle.length).toBeGreaterThan(1000);
+  });
+
+  it("keeps the stored archive copy script-free, so each deploy ships the current motion", () => {
+    archiveBuild({ outDir, archiveDir });
+    expect(readFileSync(join(archiveDir, "2026-12-23.html"), "utf8")).not.toContain("<script");
+    expect(existsSync(join(archiveDir, "_media", "drift.js"))).toBe(false);
+  });
+
+  it("adds motion to days archived before motion was kept", () => {
+    archiveBuild({ outDir, archiveDir });
+    writeBuild({ ...entry, day: "2026-12-24", folder: "2026-12-24", id: "dddddd", generation: 306 });
+    archiveBuild({ outDir, archiveDir });
+    const older = readFileSync(join(outDir, "archive", "2026-12-23.html"), "utf8");
+    expect(older.match(/drift\.js/g)).toHaveLength(1);
+  });
+
+  it("leaves the archive's own listing page alone", () => {
+    mkdirSync(join(outDir, "archive"), { recursive: true });
+    writeFileSync(join(outDir, "archive", "index.html"), "<html><body>list</body></html>");
+    archiveBuild({ outDir, archiveDir });
+    expect(readFileSync(join(outDir, "archive", "index.html"), "utf8")).not.toContain("drift.js");
   });
 
   it("fails clearly when the build has no genome stamp", () => {

@@ -2,7 +2,14 @@
  * Tests for src/lib/genome/freeze.ts — turning a built homepage into a
  * self-contained archived page.
  */
-import { freezePage, genomeMetaContent, GENOME_META_NAME, readGenomeMeta } from "@/lib/genome/freeze";
+import {
+  ARCHIVE_DRIFT_SCRIPT,
+  freezePage,
+  genomeMetaContent,
+  GENOME_META_NAME,
+  readGenomeMeta,
+  withDriftScript,
+} from "@/lib/genome/freeze";
 import type { ArchiveEntry } from "@/lib/genome/archive";
 
 const entry: ArchiveEntry = {
@@ -99,5 +106,23 @@ describe("genome meta tag", () => {
 
   it("returns null for a tag that isn't a valid entry", () => {
     expect(readGenomeMeta(`<meta name="${GENOME_META_NAME}" content="{&quot;day&quot;:1}"/>`)).toBeNull();
+  });
+});
+
+describe("withDriftScript", () => {
+  const page = "<html><head></head><body><h1>Hi</h1></body></html>";
+
+  it("adds the archive's drift script just before </body>", () => {
+    expect(withDriftScript(page)).toBe(
+      `<html><head></head><body><h1>Hi</h1><script src="${ARCHIVE_DRIFT_SCRIPT}" defer></script></body></html>`,
+    );
+  });
+
+  it("adds it only once, however often a page is published", () => {
+    expect(withDriftScript(withDriftScript(page))).toBe(withDriftScript(page));
+  });
+
+  it("serves the script from the archive's own media folder", () => {
+    expect(ARCHIVE_DRIFT_SCRIPT).toBe("/archive/_media/drift.js");
   });
 });

@@ -4,7 +4,8 @@
  * The static export already inlines the CSS (next.config: inlineCss), so
  * a day's look is the HTML plus its fonts. Freezing:
  *   - strips every script (the page renders fully without JavaScript;
- *     only the live drift trace over the hero is lost)
+ *     when the archive is published, withDriftScript adds back one small
+ *     script so the hero's live drift still moves)
  *   - points fonts at the archive's own copies, /archive/_media/…,
  *     because a later build may stop shipping them
  *   - marks the copy noindex and adds a small banner saying what it is
@@ -20,6 +21,9 @@ export interface FrozenPage {
 }
 
 export const ARCHIVE_MEDIA_PATH = "/archive/_media";
+
+/** The bundled drift animation archived pages load (see src/lib/genome/archiveDrift.ts). */
+export const ARCHIVE_DRIFT_SCRIPT = `${ARCHIVE_MEDIA_PATH}/drift.js`;
 
 const SCRIPT_TAG = /<script\b[^>]*>[\s\S]*?<\/script>/gi;
 const SCRIPT_PRELOAD = /<link\b[^>]*\bas="script"[^>]*>/gi;
@@ -87,6 +91,16 @@ export function freezePage(builtHtml: string, entry: ArchiveEntry): FrozenPage {
     .replace(/<head>/i, '<head><meta name="robots" content="noindex"/>')
     .replace(/<\/body>/i, `${banner(entry)}</body>`);
   return { html, fonts: [...fonts] };
+}
+
+/**
+ * Adds the archive's drift script to a frozen page, once. Applied when the
+ * archive is published rather than when it's frozen, so every deploy ships
+ * the current motion to every archived day.
+ */
+export function withDriftScript(html: string): string {
+  if (html.includes(ARCHIVE_DRIFT_SCRIPT)) return html;
+  return html.replace(/<\/body>/i, `<script src="${ARCHIVE_DRIFT_SCRIPT}" defer></script></body>`);
 }
 
 /** <meta name> the layout stamps the genome under, for the archive script to read back. */

@@ -44,8 +44,9 @@ The hero art and sigils are server-rendered SVG, so the only client JavaScript a
 Each generation only lives for a day, and species retire after a year (and may be deleted from the code), so an old look can't simply be recomputed later. Instead every deploy keeps one:
 
 - The layout stamps each page with its genome (`<meta name="genome-archive">`).
-- After the build, `scripts/archive-design.ts` freezes `out/index.html` into a self-contained page (`src/lib/genome/freeze.ts`): scripts stripped (only the live drift trace is lost), fonts copied to `/archive/_media/`, `noindex`, and a small banner naming the day, generation and species.
+- After the build, `scripts/archive-design.ts` freezes `out/index.html` into a self-contained page (`src/lib/genome/freeze.ts`): scripts stripped, fonts copied to `/archive/_media/`, `noindex`, and a small banner naming the day, generation and species.
 - Frozen pages, fonts and `manifest.json` (the genome of every day, `src/lib/genome/archive.ts`) are committed to the orphan **`design-archive`** branch, which the deploy workflow checks out into `.design-archive/`, and copied into `out/archive/` so they ship with the site at `/archive/<YYYY-MM-DD>`.
+- On the way into `out/archive/`, each archived day gets one script back, `/archive/_media/drift.js` (`src/lib/genome/archiveDrift.ts`, bundled with esbuild at deploy time), so past designs keep their moving hero lines with today's tuning. The stored copies stay script-free.
 - `/archive` (`src/app/archive/page.tsx`) lists them newest first with a live preview, swatches and today's look on top. The footer's generation stamp links there.
 - If the look changes during a day (a new post re-seeds the genome), both are kept; the later one is `/archive/<day>-<genome id>`.
 
@@ -125,7 +126,7 @@ Content here...
 ```bash
 npm install
 npm run dev       # http://localhost:3000 (with admin panel + API routes)
-npm test          # 532 tests across 45 suites
+npm test          # 543 tests across 46 suites
 npm run build     # static export to ./out
 npm run lint:quality  # ESLint code-smell check (0 warnings allowed)
 ```
@@ -138,7 +139,7 @@ A monthly **species scout** keeps the design current: a Claude Duet scheduled ta
 
 ## Testing
 
-Jest + React Testing Library with 532 tests across 45 suites mirroring the `src/` structure. Mocking strategy: `fs` and `gray-matter` mocked in content tests, `child_process` mocked for git publish tests, `next/link`, `next/navigation`, and `@/lib/siteConfig` mocked in component tests. `siteConfig` is mocked via `jest.requireActual` so component behavior tests stay isolated from admin-panel content changes.
+Jest + React Testing Library with 543 tests across 46 suites mirroring the `src/` structure. Mocking strategy: `fs` and `gray-matter` mocked in content tests, `child_process` mocked for git publish tests, `next/link`, `next/navigation`, and `@/lib/siteConfig` mocked in component tests. `siteConfig` is mocked via `jest.requireActual` so component behavior tests stay isolated from admin-panel content changes.
 
 | Suite | Description |
 | --- | --- |

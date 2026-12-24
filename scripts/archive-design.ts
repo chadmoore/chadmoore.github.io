@@ -7,16 +7,18 @@
  * (see src/lib/genome/freeze.ts), saves it with its fonts and an updated
  * manifest.json into the archive folder (a checkout of the
  * `design-archive` branch), then copies the whole archive into
- * out/archive so it ships with the site.
+ * out/archive so it ships with the site, adding the live drift script
+ * to each archived day so past designs still move.
  *
  * --rebuilt marks the entry as rebuilt later (GENOME_DATE backfills)
  * rather than captured on the day.
  */
+import { buildSync } from "esbuild";
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { basename, join, resolve } from "path";
 import { addEntry, serializeManifest, type ArchiveEntry } from "../src/lib/genome/archive";
 import { MANIFEST_FILE, readArchiveManifest } from "../src/lib/genome/archiveManifest";
-import { freezePage, readGenomeMeta } from "../src/lib/genome/freeze";
+import { freezePage, readGenomeMeta, withDriftScript } from "../src/lib/genome/freeze";
 
 export interface ArchiveOptions {
   /** The static export folder (out/). */
@@ -35,6 +37,30 @@ function copyFonts(outDir: string, archiveDir: string, fonts: string[]): void {
     const from = join(outDir, "_next", "static", "media", font);
     const to = join(target, font);
     if (existsSync(from) && !existsSync(to)) copyFileSync(from, to);
+  }
+}
+
+const DRIFT_ENTRY = join(__dirname, "..", "src", "lib", "genome", "archiveDriftEntry.ts");
+
+/**
+ * Makes the published archive move: bundles the drift animation into
+ * out/archive/_media/drift.js and adds it to each archived day's page.
+ * Only the published copy changes; the stored archive stays script-free.
+ */
+function publishDrift(publishedDir: string, folders: string[]): void {
+  const bundle = buildSync({
+    entryPoints: [DRIFT_ENTRY],
+    bundle: true,
+    format: "iife",
+    target: "es2019",
+    minify: true,
+    write: false,
+  });
+  mkdirSync(join(publishedDir, MEDIA_DIR), { recursive: true });
+  writeFileSync(join(publishedDir, MEDIA_DIR, "drift.js"), bundle.outputFiles[0].text);
+  for (const folder of folders) {
+    const page = join(publishedDir, `${folder}.html`);
+    if (existsSync(page)) writeFileSync(page, withDriftScript(readFileSync(page, "utf8")));
   }
 }
 
@@ -57,6 +83,10 @@ export function archiveBuild({ outDir, archiveDir, rebuilt = false }: ArchiveOpt
     recursive: true,
     filter: (src) => basename(src) !== ".git",
   });
+  publishDrift(
+    join(outDir, "archive"),
+    manifest.map((e) => e.folder),
+  );
   return saved;
 }
 
