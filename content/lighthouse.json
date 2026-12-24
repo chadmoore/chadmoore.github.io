@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-24T18:15:17.784Z",
+  "timestamp": "2026-12-24T18:27:45.317Z",
   "pages": [
     {
       "url": "/",
@@ -13,7 +13,7 @@
     {
       "url": "/about",
       "scores": {
-        "performance": 100,
+        "performance": 99,
         "accessibility": 100,
         "bestPractices": 100,
         "seo": 100
@@ -31,9 +31,9 @@
     {
       "url": "/projects",
       "scores": {
-        "performance": 99,
-        "accessibility": 91,
-        "bestPractices": 96,
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
         "seo": 100
       }
     },
@@ -48,10 +48,10 @@
     }
   ],
   "reportLinks": {
-    "https://chadmoore.info/": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1798136114405-77827.report.html",
-    "https://chadmoore.info/about": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1798136115093-80161.report.html",
-    "https://chadmoore.info/blog": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1798136115584-1446.report.html",
-    "https://chadmoore.info/projects": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1798136115954-33460.report.html",
-    "https://chadmoore.info/resume": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1798136116504-51388.report.html"
+    "https://chadmoore.info/": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1798136861649-61762.report.html",
+    "https://chadmoore.info/about": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1798136862296-50231.report.html",
+    "https://chadmoore.info/blog": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1798136862685-27717.report.html",
+    "https://chadmoore.info/projects": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1798136863030-30933.report.html",
+    "https://chadmoore.info/resume": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1798136863400-78532.report.html"
   }
 }
