@@ -10,7 +10,6 @@ import { ArrowRight } from "lucide-react";
 import { siteConfig } from "@/lib/siteConfig";
 import { content } from "@/lib/content";
 import { formatPostDate } from "@/lib/dates";
-import { getSpecies } from "@/lib/genome/species";
 import PostSigil from "@/components/PostSigil";
 import { featureIcons, getCtas, HeroArt, type SpeciesHomeProps } from "./shared";
 
@@ -24,11 +23,7 @@ export default function AuroraHome({ genome, posts }: SpeciesHomeProps) {
           genome={genome}
           className="absolute inset-0 -z-10 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]"
         />
-        <p className={`${glass} inline-flex items-center gap-2 px-4 py-1.5 text-sm text-muted rounded-full`}>
-          <span className="w-2 h-2 rounded-full bg-accent shadow-[0_0_12px_var(--color-accent)]" />
-          Generation {genome.generation} &middot; {getSpecies(genome.species).name}
-        </p>
-        <p className="font-mono text-sm text-accent mt-8">{content.home.greeting}</p>
+        <p className="font-mono text-sm text-accent">{content.home.greeting}</p>
         <h1 className="font-display text-[clamp(3rem,9vw,7.5rem)] font-semibold tracking-tight leading-[0.95] mt-3 bg-[linear-gradient(100deg,var(--color-foreground)_20%,var(--color-accent)_50%,var(--color-foreground)_80%)] bg-clip-text text-transparent">
           {siteConfig.name}
         </h1>

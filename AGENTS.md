@@ -37,3 +37,4 @@
 
 ## Design species
 - The site's look comes from dated design species in `src/lib/genome/species.ts`, each with a homepage in `src/components/species/`. To add or retire one (e.g. the monthly species scout), follow `docs/species-scout.md`. Every species needs an `added` date (ISO, the day it is added); never edit an existing species' date.
+- The generation number, species name and genome id may show up in a species only as small, cryptic detail woven into its style (Terminal's window bar, Editorial's issue number). Never as a standalone badge, pill or tile right above the hero heading.

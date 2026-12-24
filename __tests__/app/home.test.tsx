@@ -137,3 +137,14 @@ describe.each(SPECIES_IDS)("Homepage (%s species)", (species) => {
     expect(link?.querySelector("svg[aria-hidden='true']")).not.toBeNull();
   });
 });
+
+describe("Aurora species hero", () => {
+  beforeEach(() => {
+    mockSpecies = "aurora";
+  });
+
+  it("has no generation badge above the name", () => {
+    render(<Home />);
+    expect(screen.queryByText(/Generation/)).toBeNull();
+  });
+});

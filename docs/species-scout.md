@@ -58,6 +58,11 @@ only if new species keep arriving. Your job this month is to add one.
    any, was retired. Do not merge anything.
 
 Constraints:
+- The generation number, species name and genome id may appear in a
+  design only as small, cryptic detail that is part of the style (like
+  Terminal's window bar or Editorial's issue number). Never make them a
+  standalone badge, pill or tile, and never put them right above the
+  hero heading: that makes the generation look like the point of the page.
 - Change only this repository, and only through the new branch and its
   pull request. Never push to or merge into the default branch.
 - If tests or lint can't be made to pass, open the pull request as a
