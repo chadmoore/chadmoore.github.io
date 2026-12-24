@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "day": "2026-12-24",
+      "folder": "2026-12-24",
+      "generation": 306,
+      "species": "aurora",
+      "speciesName": "Aurora",
+      "id": "a12195",
+      "seed": "2026-12-24|iteration-with-agents",
+      "scheme": "dark",
+      "hue": 161.5,
+      "accentHue": 311.5,
+      "chroma": 0.185,
+      "radiusRem": 1.25,
+      "displayFont": "unbounded"
+    },
+    {
       "day": "2026-12-23",
       "folder": "2026-12-23",
       "generation": 305,
