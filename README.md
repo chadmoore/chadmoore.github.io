@@ -35,7 +35,7 @@ The site's look is grown, not picked. Three layers, all in `src/lib/genome/`:
 - **Design species** (`species.ts`, `components/species/`): each generation is born into a whole-site style — Editorial, Bento, Terminal, Aurora or Poster — with its own homepage composition, colour scheme, type families and page backdrop. The pick never repeats the previous day's species. Every species carries the date it was added; newer species are picked more often and old ones retire after a year, so adding a species keeps the site tracking current design.
 - **Build-time genome** (`genome.ts`, `siteGenome.ts`): every build seeds a PRNG from the UTC day plus the newest post's slug, picks the species, then mutates hue, accent, chroma, radius and display face within the species' ranges. These land as CSS custom properties and `data-species` / `data-scheme` attributes on `<html>`; `globals.css` derives the OKLCH palette and the species' shell styling from them. The deploy workflow also runs daily, so each day is a new generation (shown in the footer). Set `GENOME_SEED` to pin a look, or `GENOME_DATE=YYYY-MM-DD` to build another day's generation.
 - **Post-driven art** (`topics.ts`, `art.ts`): each post gets a sigil grown from its slug and coloured by topic (AI → cyan, sci-fi → violet, gaming → magenta). Recent topics, weighted toward the newest, pull the site's hue toward their colour, so a run of posts on one beat visibly tints everything.
-- **Live drift** (`drift.ts`, `components/DriftLayer.tsx`): in the browser, `--drift` shifts the hue through the visitor's local day, and a soft, continuous particle trace flows over the homepage's static art, its trails slowly fading (it pauses offscreen and in hidden tabs). Reduced-motion visitors get the colour drift only.
+- **Live drift** (`drift.ts`, `components/DriftLayer.tsx`): in the browser, `--drift` shifts the hue through the visitor's local day, and a few long, soft lines drift slowly over the homepage's static art, each fading in and out (their number scales with the art's size, so every style feels equally calm) (it pauses offscreen and in hidden tabs). Reduced-motion visitors get the colour drift only.
 
 The hero art and sigils are server-rendered SVG, so the only client JavaScript added is the small drift layer.
 
@@ -46,7 +46,7 @@ Each generation only lives for a day, and species retire after a year (and may b
 - The layout stamps each page with its genome (`<meta name="genome-archive">`).
 - After the build, `scripts/archive-design.ts` freezes `out/index.html` into a self-contained page (`src/lib/genome/freeze.ts`): scripts stripped, fonts copied to `/archive/_media/`, `noindex`, and a small banner naming the day, generation and species.
 - Frozen pages, fonts and `manifest.json` (the genome of every day, `src/lib/genome/archive.ts`) are committed to the orphan **`design-archive`** branch, which the deploy workflow checks out into `.design-archive/`, and copied into `out/archive/` so they ship with the site at `/archive/<YYYY-MM-DD>`.
-- On the way into `out/archive/`, each archived day gets one script back, `/archive/_media/drift.js` (`src/lib/genome/archiveDrift.ts`, bundled with esbuild at deploy time), so past designs keep their moving hero lines with today's tuning. The stored copies stay script-free.
+- On the way into `out/archive/`, each archived day gets one script back, `/archive/_media/drift.js` (`src/lib/genome/archiveDrift.ts`, bundled with esbuild at deploy time), so past designs keep their moving hero lines with today's tuning. The stored copies stay script-free, and the `/archive` thumbnails load each day with `?still` so the grid doesn't move.
 - `/archive` (`src/app/archive/page.tsx`) lists them newest first with a live preview, swatches and today's look on top. The footer's generation stamp links there.
 - If the look changes during a day (a new post re-seeds the genome), both are kept; the later one is `/archive/<day>-<genome id>`.
 
@@ -126,7 +126,7 @@ Content here...
 ```bash
 npm install
 npm run dev       # http://localhost:3000 (with admin panel + API routes)
-npm test          # 543 tests across 46 suites
+npm test          # 549 tests across 46 suites
 npm run build     # static export to ./out
 npm run lint:quality  # ESLint code-smell check (0 warnings allowed)
 ```
@@ -139,7 +139,7 @@ A monthly **species scout** keeps the design current: a Claude Duet scheduled ta
 
 ## Testing
 
-Jest + React Testing Library with 543 tests across 46 suites mirroring the `src/` structure. Mocking strategy: `fs` and `gray-matter` mocked in content tests, `child_process` mocked for git publish tests, `next/link`, `next/navigation`, and `@/lib/siteConfig` mocked in component tests. `siteConfig` is mocked via `jest.requireActual` so component behavior tests stay isolated from admin-panel content changes.
+Jest + React Testing Library with 549 tests across 46 suites mirroring the `src/` structure. Mocking strategy: `fs` and `gray-matter` mocked in content tests, `child_process` mocked for git publish tests, `next/link`, `next/navigation`, and `@/lib/siteConfig` mocked in component tests. `siteConfig` is mocked via `jest.requireActual` so component behavior tests stay isolated from admin-panel content changes.
 
 | Suite | Description |
 | --- | --- |

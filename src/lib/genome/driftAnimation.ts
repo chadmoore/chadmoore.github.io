@@ -22,7 +22,7 @@ import { driftDegrees, driftSeed, particleExpired, type DriftParticle } from "./
 
 /** How strong and busy the trace is. */
 export interface DriftTuning {
-  /** How many particles move at once. */
+  /** How many lines move at once on a 1200×700 canvas; scaled to the canvas's area. */
   particles: number;
   /** Pixels a particle moves per frame. */
   speed: number;
@@ -32,16 +32,42 @@ export interface DriftTuning {
   alpha: number;
   /** How much of the old trail fades each frame (0..1); higher = shorter trails. */
   fade: number;
+  /** Frames a line lives, as [shortest, longest]; it fades in and out over that time. */
+  lifespan: [number, number];
 }
 
-/** The tuning the site ships with. */
+/**
+ * The tuning the site ships with: subtle but always in motion. A few long,
+ * soft lines drift slowly, each fading in and out, and their trails linger.
+ */
 export const DEFAULT_TUNING: DriftTuning = {
-  particles: 70,
-  speed: 1.0,
-  lineWidth: 1.25,
-  alpha: 0.55,
-  fade: 0.025,
+  particles: 26,
+  speed: 0.5,
+  lineWidth: 1,
+  alpha: 0.28,
+  fade: 0.006,
+  lifespan: [240, 600],
 };
+
+/** The canvas area DriftTuning.particles is set for. */
+const REFERENCE_AREA = 1200 * 700;
+/** Fewest lines on any canvas, so tiny art panels still move. */
+const MIN_PARTICLES = 4;
+
+/** Lines for a canvas, scaled by area so every style feels equally calm. */
+export function particleCount(tuning: DriftTuning, width: number, height: number): number {
+  return Math.max(MIN_PARTICLES, Math.round((tuning.particles * width * height) / REFERENCE_AREA));
+}
+
+/** Line width; heavier styles draw thicker, by the square root of their weight. */
+export function strokeWidth(tuning: DriftTuning, weight: number): number {
+  return tuning.lineWidth * Math.sqrt(weight);
+}
+
+/** Opacity over a line's life: eases in from nothing and back out, so lines never pop. */
+export function strokeAlpha(tuning: DriftTuning, age: number, life: number): number {
+  return tuning.alpha * Math.sin(Math.PI * Math.min(age / life, 1));
+}
 
 export interface DriftOptions {
   seed: string;
@@ -102,9 +128,12 @@ function animate(canvas: HTMLCanvasElement, seed: string, color: string, weight:
     x: rng.range(0, width()),
     y: rng.range(0, height()),
     age: 0,
-    life: rng.int(90, 260),
+    life: rng.int(tuning.lifespan[0], tuning.lifespan[1]),
   });
-  const particles = Array.from({ length: tuning.particles }, () => ({ ...spawn(), age: rng.int(0, 200) }));
+  const particles = Array.from({ length: particleCount(tuning, width(), height()) }, () => {
+    const p = spawn();
+    return { ...p, age: rng.int(0, p.life) };
+  });
 
   let frame = 0;
   let visible = true;
@@ -114,6 +143,7 @@ function animate(canvas: HTMLCanvasElement, seed: string, color: string, weight:
     const angle = field(p.x * scale, p.y * scale);
     const nx = p.x + Math.cos(angle) * tuning.speed;
     const ny = p.y + Math.sin(angle) * tuning.speed;
+    ctx.globalAlpha = strokeAlpha(tuning, p.age, p.life);
     ctx.beginPath();
     ctx.moveTo(p.x, p.y);
     ctx.lineTo(nx, ny);
@@ -136,8 +166,8 @@ function animate(canvas: HTMLCanvasElement, seed: string, color: string, weight:
     last = now;
     fadeTrails();
     ctx.strokeStyle = color;
-    ctx.lineWidth = tuning.lineWidth * weight;
-    ctx.globalAlpha = tuning.alpha;
+    ctx.lineWidth = strokeWidth(tuning, weight);
+    ctx.lineCap = "round";
     const scale = FIELD_WIDTH / Math.max(width(), 1);
     particles.forEach((p) => step(p, scale));
   };

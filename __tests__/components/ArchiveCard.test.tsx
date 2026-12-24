@@ -38,10 +38,15 @@ describe("ArchiveCard", () => {
   it("previews the frozen page in a lazy, non-interactive frame", () => {
     const { container } = render(<ArchiveCard entry={entry} />);
     const frame = container.querySelector("iframe");
-    expect(frame).toHaveAttribute("src", "/archive/2026-12-22");
+    expect(frame).toHaveAttribute("src", "/archive/2026-12-22?still");
     expect(frame).toHaveAttribute("loading", "lazy");
     expect(frame).toHaveAttribute("tabindex", "-1");
     expect(frame).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("keeps the preview's moving lines still, so a page of cards stays calm", () => {
+    const { container } = render(<ArchiveCard entry={entry} />);
+    expect(container.querySelector("iframe")?.getAttribute("src")).toMatch(/\?still$/);
   });
 
   it("shows the day's colours as swatches", () => {
