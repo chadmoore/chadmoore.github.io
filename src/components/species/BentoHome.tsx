@@ -1,20 +1,27 @@
 /**
  * Bento species — the homepage as a grid of tiles.
  *
- * Name and generated art share the big tile; calls to action, features,
- * posts and a swatch of today's genome each get a tile of their own.
+ * Name and generated art share the big tile; calls to action, the skill
+ * cards and posts each get tiles of their own. The skill cards share one
+ * full-width row, since they're the point of the page; the generation
+ * stamp stays in the footer only.
  */
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/lib/siteConfig";
 import { content } from "@/lib/content";
 import { formatPostDate } from "@/lib/dates";
-import { getSpecies } from "@/lib/genome/species";
 import PostSigil from "@/components/PostSigil";
 import { featureIcons, getCtas, HeroArt, type SpeciesHomeProps } from "./shared";
 
 const tile = "rounded-xl border border-border bg-surface/70 backdrop-blur-md p-6";
-const SWATCHES = ["bg-accent", "bg-foreground", "bg-muted", "bg-surface-hover", "bg-background"];
+/** Skill cards split their row evenly on desktop: one column per card (up to 4). */
+const SKILL_COLUMNS: Record<number, string> = {
+  1: "md:grid-cols-1",
+  2: "md:grid-cols-2",
+  3: "md:grid-cols-3",
+  4: "md:grid-cols-4",
+};
 
 export default function BentoHome({ genome, posts }: SpeciesHomeProps) {
   return (
@@ -51,27 +58,22 @@ export default function BentoHome({ genome, posts }: SpeciesHomeProps) {
           ))}
         </nav>
 
-        {content.home.featureCards.map((card) => (
-          <article key={card.title} className={`${tile} flex flex-col gap-3`}>
-            <span className="w-10 h-10 rounded-lg bg-accent/12 text-accent grid place-items-center">
-              {featureIcons[card.icon] ?? null}
-            </span>
-            <h2 className="font-display font-semibold text-lg leading-snug">{card.title}</h2>
-            <p className="text-sm text-muted">{card.description}</p>
-          </article>
-        ))}
-
-        <aside className={`${tile} flex flex-col justify-between`}>
-          <p className="text-sm text-muted">
-            Generation {genome.generation} &middot; {getSpecies(genome.species).name}
-          </p>
-          <div className="flex -space-x-2 mt-4">
-            {SWATCHES.map((cls) => (
-              <span key={cls} className={`w-9 h-9 rounded-full border-2 border-surface ${cls}`} />
-            ))}
-          </div>
-          <p className="font-mono text-xs text-muted mt-4">genome {genome.id}</p>
-        </aside>
+        <div
+          data-testid="bento-skills"
+          className={`col-span-2 md:col-span-4 grid grid-cols-1 gap-3 md:gap-4 ${
+            SKILL_COLUMNS[content.home.featureCards.length] ?? "md:grid-cols-3"
+          }`}
+        >
+          {content.home.featureCards.map((card) => (
+            <article key={card.title} className={`${tile} flex flex-col gap-3`}>
+              <span className="w-10 h-10 rounded-lg bg-accent/12 text-accent grid place-items-center">
+                {featureIcons[card.icon] ?? null}
+              </span>
+              <h2 className="font-display font-semibold text-lg leading-snug">{card.title}</h2>
+              <p className="text-sm text-muted">{card.description}</p>
+            </article>
+          ))}
+        </div>
 
         {posts.length > 0 && (
           <section className={`${tile} col-span-2 md:col-span-4`}>

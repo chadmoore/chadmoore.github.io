@@ -148,3 +148,23 @@ describe("Aurora species hero", () => {
     expect(screen.queryByText(/Generation/)).toBeNull();
   });
 });
+
+describe("Bento species skills row", () => {
+  beforeEach(() => {
+    mockSpecies = "bento";
+  });
+
+  it("has no generation tile beside the skill cards", () => {
+    render(<Home />);
+    expect(screen.queryByText(/Generation/)).toBeNull();
+    expect(screen.queryByText(/^genome /)).toBeNull();
+  });
+
+  it("gives the skill cards a full-width row of their own, one column each", () => {
+    render(<Home />);
+    const row = screen.getByTestId("bento-skills");
+    expect(row.querySelectorAll("article")).toHaveLength(typedContent.home.featureCards.length);
+    expect(row.className).toContain("md:col-span-4");
+    expect(row.className).toContain(`md:grid-cols-${typedContent.home.featureCards.length}`);
+  });
+});
