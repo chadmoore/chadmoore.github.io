@@ -28,7 +28,7 @@ export default function TerminalHome({ genome, posts }: SpeciesHomeProps) {
           <span className="w-3 h-3 bg-accent" />
           <span className="w-3 h-3 border border-border" />
           <span className="w-3 h-3 border border-border" />
-          <span className="ml-3">
+          <span className="ml-3" data-generation-label>
             gen-{genome.generation} &middot; {getSpecies(genome.species).name.toLowerCase()} &middot; {genome.id}
           </span>
         </div>

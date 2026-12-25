@@ -106,6 +106,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // Font variables live on <html> because --g-display (also set here)
+      // points at one of them; on <body> the reference wouldn't resolve.
+      className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${fraunces.variable} ${instrumentSerif.variable} ${unbounded.variable}`}
       style={genomeCssVars(genome) as React.CSSProperties}
       data-generation={genome.generation}
       data-species={genome.species}
@@ -158,9 +161,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${fraunces.variable} ${instrumentSerif.variable} ${unbounded.variable} antialiased min-h-screen flex flex-col`}
-      >
+      <body className="antialiased min-h-screen flex flex-col">
         <Header />
         <main className="flex-1 overflow-x-clip">{children}</main>
         <Footer genome={genome} />

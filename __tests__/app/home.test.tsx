@@ -131,6 +131,23 @@ describe.each(SPECIES_IDS)("Homepage (%s species)", (species) => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(siteConfig.name);
   });
 
+  it("shows generation info only in one small, text-only style label (or not at all)", () => {
+    const genome = buildGenome({ date: new Date("2026-12-21T12:00:00Z"), posts: [], seedOverride: "test" });
+    const { container } = render(<Home />);
+    const labels = container.querySelectorAll("[data-generation-label]");
+    expect(labels.length).toBeLessThanOrEqual(1);
+    labels.forEach((label) => {
+      expect(label.children).toHaveLength(0);
+      expect((label.textContent ?? "").length).toBeLessThanOrEqual(40);
+    });
+    const rest = container.cloneNode(true) as HTMLElement;
+    rest.querySelectorAll("[data-generation-label]").forEach((el) => el.remove());
+    const text = rest.textContent ?? "";
+    expect(text).not.toMatch(/Generation/i);
+    expect(text).not.toContain(genome.id);
+    expect(text).not.toMatch(new RegExp(`(?<!\\d)${genome.generation}(?!\\d)`));
+  });
+
   it("gives each recent post a generated sigil", () => {
     render(<Home />);
     const link = screen.getByText("Test Post").closest("a");

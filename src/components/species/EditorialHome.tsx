@@ -19,7 +19,7 @@ export default function EditorialHome({ genome, posts }: SpeciesHomeProps) {
       <section className="pt-12 md:pt-20 pb-8 border-b-2 border-foreground">
         <div className="flex items-baseline justify-between text-sm text-muted">
           <p className="font-mono">{content.home.greeting}</p>
-          <p className="font-mono">No. {genome.generation}</p>
+          <p className="font-mono" data-generation-label>No. {genome.generation}</p>
         </div>
         <h1 className="font-display text-[clamp(3.25rem,13.5vw,11.5rem)] leading-[0.86] tracking-[-0.035em] mt-4">
           {siteConfig.name}
