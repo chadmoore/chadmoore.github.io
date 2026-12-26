@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "day": "2026-12-26",
+      "folder": "2026-12-26",
+      "generation": 308,
+      "species": "editorial",
+      "speciesName": "Editorial",
+      "id": "6738fe",
+      "seed": "2026-12-26|iteration-with-agents",
+      "scheme": "auto",
+      "hue": 223.4,
+      "accentHue": 43.4,
+      "chroma": 0.143,
+      "radiusRem": 0,
+      "displayFont": "instrument"
+    },
+    {
       "day": "2026-12-25",
       "folder": "2026-12-25",
       "generation": 307,
