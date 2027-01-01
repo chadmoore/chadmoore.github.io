@@ -180,7 +180,7 @@ function move(ctx: Context, id: string, { from, to, did, ask }: Move, approved =
 }
 
 /** Whether a design may run without Chad seeing it. Anything unclear means he sees it. */
-function publishesAlone(ctx: Context): boolean {
+export function publishesAlone(ctx: Context): boolean {
   const file = path.join(ctx.root, SETTINGS_FILE);
   if (!fs.existsSync(file)) return false;
   const settings = JSON.parse(fs.readFileSync(file, "utf8")) as { publish?: unknown };

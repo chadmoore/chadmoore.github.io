@@ -12,9 +12,12 @@ import { execFileSync } from "child_process";
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
+import { addDays, siteDay } from "../../src/lib/daily/design";
 
 const SYNC = join(process.cwd(), "scripts", "daily-sync.mjs");
-const ID = "2027-01-05";
+// Real days ahead, because the sync ignores days that have begun.
+const ID = addDays(siteDay(), 1);
+const LATER = addDays(siteDay(), 2);
 const FOLDER = `src/daily/${ID}`;
 let root: string;
 let pc: string;
@@ -95,6 +98,26 @@ it("sends nothing at all if anything outside the folder changed", () => {
   expect(remoteHead(`design/${ID}`)).toBe(before);
 });
 
+it("doesn't send an approval, which is Claude's to give", () => {
+  sync();
+  const before = remoteHead(`design/${ID}`);
+  const own = { id: ID, turn: "claude-finish", approved: true, log: [] };
+  writeFileSync(join(pc, FOLDER, "handoff.json"), JSON.stringify(own));
+  expect(sync()).toContain("Only Claude approves");
+  writeFileSync(join(pc, FOLDER, "handoff.json"), JSON.stringify({ ...own, turn: "closed" }));
+  sync();
+  expect(remoteHead(`design/${ID}`)).toBe(before);
+});
+
+it("doesn't offer a day that has already begun", () => {
+  offer(siteDay());
+  expect(sync()).toContain(`ASTRA'S TURN on ${ID}`);
+  setTurn(claude, "claude-finish", siteDay());
+  git(claude, "push", "-q", "origin", "--delete", `design/${ID}`);
+  git(pc, "checkout", "-q", "main");
+  expect(sync()).toContain("NOTHING WAITING");
+});
+
 it("doesn't send a turn that Claude has closed in the meantime", () => {
   sync();
   setTurn(claude, "closed");
@@ -112,9 +135,9 @@ it("moves on to the next day and keeps yesterday's unfinished work in a stash", 
   setTurn(claude, "closed");
   commit(claude, "missed");
   git(claude, "push", "-q", "origin", `design/${ID}`);
-  offer("2027-01-06");
-  expect(sync()).toContain("ASTRA'S TURN on 2027-01-06");
-  expect(existsSync(join(pc, "src/daily/2027-01-06/Home.tsx"))).toBe(true);
+  offer(LATER);
+  expect(sync()).toContain(`ASTRA'S TURN on ${LATER}`);
+  expect(existsSync(join(pc, "src/daily", LATER, "Home.tsx"))).toBe(true);
   expect(git(pc, "stash", "list")).toContain(`left over from ${ID}`);
 });
 

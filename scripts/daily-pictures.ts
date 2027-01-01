@@ -1,7 +1,7 @@
 /**
  * Pictures and measurements of a daily design, for the two who make it.
  *
- *   npx tsx scripts/daily-pictures.ts --id <id> [--out out] [--archive .design-archive] [--to pictures]
+ *   npx tsx scripts/daily-pictures.ts --id <id> --commit <sha> [--out out] [--archive .design-archive] [--to pictures]
  *
  * Runs in the Daily preview workflow (.github/workflows/daily-preview.yml)
  * on a build made with DAILY_PREVIEW=<id>, using the runner's own Chrome
@@ -291,6 +291,7 @@ async function printSpread(browser: Browser, looks: Look[]): Promise<void> {
 
 interface Options {
   id: string;
+  commit: string;
   out: string;
   archive: string;
   to: string;
@@ -354,6 +355,7 @@ async function takeAll(browser: Browser, home: string, options: Options): Promis
 
   return judge({
     id,
+    commit: options.commit,
     pageBytes: fs.statSync(path.join(options.out, "index.html")).size,
     pageLimit: MAX_PAGE_BYTES,
     motion: moving,
@@ -375,6 +377,7 @@ function option(name: string, fallback: string): string {
 async function main(): Promise<void> {
   const options: Options = {
     id: option("id", ""),
+    commit: option("commit", ""),
     out: path.resolve(option("out", "out")),
     archive: path.resolve(option("archive", ".design-archive")),
     to: path.resolve(option("to", "pictures")),

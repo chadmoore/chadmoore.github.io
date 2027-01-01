@@ -5,6 +5,7 @@ import { closest, judge, reportMarkdown, SAME_ART, type Measured } from "@/lib/d
 
 const fine: Measured = {
   id: "2027-01-05",
+  commit: "abc",
   pageBytes: 100_000,
   pageLimit: 300_000,
   motion: 0.02,

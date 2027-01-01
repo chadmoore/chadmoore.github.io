@@ -59,7 +59,7 @@ jobs:
       - name: Take pictures
         run: |
           id="${DESIGN_BRANCH#design/}"
-          npx tsx scripts/daily-pictures.ts --id "$id" --to pictures
+          npx tsx scripts/daily-pictures.ts --id "$id" --commit "$GITHUB_SHA" --to pictures
           npm run daily -- page "$id"
           cp "daily-pictures/$id/page.html" "pictures/$id/page.html"
           npm run -s daily -- recent "$id" > "pictures/$id/recent.md"

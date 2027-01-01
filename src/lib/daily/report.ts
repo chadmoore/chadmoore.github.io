@@ -11,6 +11,8 @@ export interface Likeness {
 
 export interface Measured {
   id: string;
+  /** The commit that was built and photographed. */
+  commit: string;
   pageBytes: number;
   pageLimit: number;
   /** Share of the artwork's pixels that change in a few seconds. */

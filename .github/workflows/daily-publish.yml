@@ -1,0 +1,61 @@
+name: Daily publish
+
+# Moves an approved daily design from its branch to main, after checking
+# it (scripts/daily-publish.ts, docs/daily-design.md). Claude approves;
+# this is the only thing that puts a daily design on main.
+#
+# It always runs main's version of itself and of the rules, and never
+# runs the design's own code, because it may write to main.
+on:
+  workflow_run:
+    workflows: ["Daily preview"]
+    types: [completed]
+  # A second chance shortly before the nightly build, if the run above was missed.
+  schedule:
+    - cron: "43 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  # To start the deploy when a design is published on its own day.
+  actions: write
+
+concurrency:
+  group: daily-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      startsWith(github.event.workflow_run.head_branch, 'design/2'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - name: Publish approved designs
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npx tsx scripts/daily-publish.ts | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Push to main
+        if: steps.publish.outputs.published != ''
+        run: git pull --rebase -q origin main && git push origin HEAD:main
+      # A push made with this token starts no other workflow. That suits
+      # tomorrow's design, which the nightly build picks up. Today's needs
+      # a deploy now.
+      - name: Deploy, if it is for today
+        if: steps.publish.outputs.today == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main

@@ -100,6 +100,7 @@ function pushTurn(repo, id) {
   if (problems.length > 0) {
     return `NOT SENT. Undo or move these, then this is tried again:\n- ${problems.join("\n- ")}`;
   }
+  if (localHandoff(repo, id)?.approved !== false) return `NOT SENT. Only Claude approves: set "approved" back to false in handoff.json.`;
   const remote = handoffAt(repo, `origin/${branch}`, id);
   if (remote?.turn !== "astra") return `NOT SENT. The turn on ${id} is no longer Astra's (${remote?.turn ?? "branch is gone"}).`;
   if (changed.length > 0) {
@@ -114,12 +115,15 @@ function pushTurn(repo, id) {
   return `SENT. ${id} is with Claude now. Nothing more to do today.`;
 }
 
+/** Too late for Astra: the day has begun, or is over, in New York. Trials never are. */
+const isTooLate = (id) => !id.startsWith("trial") && id <= new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+
 /** Designs waiting for Astra on GitHub: real days first, newest first, then trials. */
 function waiting(repo) {
   const refs = lines(git(repo, ["for-each-ref", "--format=%(refname:lstrip=3)", "refs/remotes/origin/design/"]));
   return refs
     .map((ref) => ref.slice("design/".length))
-    .filter((id) => ID.test(id) && handoffAt(repo, `origin/design/${id}`, id)?.turn === "astra")
+    .filter((id) => ID.test(id) && !isTooLate(id) && handoffAt(repo, `origin/design/${id}`, id)?.turn === "astra")
     .sort((a, b) => Number(a.startsWith("trial")) - Number(b.startsWith("trial")) || b.localeCompare(a));
 }
 
