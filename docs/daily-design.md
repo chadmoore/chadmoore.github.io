@@ -174,8 +174,9 @@ does all the Git work, before and after.
    note in `handoff.json`, which is context and not a list of changes.
 3. Judge it on the sheets first. At that size, is it plainly a different
    page with a different picture, drawn in its own way? If not, change the
-   composition or the artwork itself, not the colours. The report's percentages catch a copy.
-   They don't catch the same way of drawing used again, so trust your eyes.
+   composition or the artwork itself, not the colours. The report's
+   percentages catch a copy. They don't catch the same way of drawing used
+   again, so trust your eyes.
 4. Decide what the design needs: nothing, some development, a substantial
    rework or another concept. Everything about it is open to you, from the
    idea and the drawing to type, spacing, rhythm, both colour schemes, the
@@ -187,6 +188,8 @@ does all the Git work, before and after.
    `daily-pictures/<date>/preview.html` to open in a browser, and run
    `npm run daily -- check <date>`. If Node can't run in the sandbox, say so
    in the log and go on by reading the code; the workflow checks it later.
+   Leave the repository's other tests and lint to the workflow. The sync's
+   tests make Git repositories of their own, which the sandbox doesn't allow.
 7. Last of all, hand back. This is what sends the work:
    `npm run daily -- hand <date> --from astra --to claude-finish --did "…" --ask "…"`.
    Without Node, edit `handoff.json` by hand: set `turn` to
@@ -216,8 +219,9 @@ that Astra left unchanged is checked and published like any other.
    at all four pictures and both sheets, and read `report.md`. Everything
    under "To fix" must be gone. Then judge with your own eye: would someone
    who saw the last two weeks call this a new page?
-5. Fix faults yourself, keep Astra's art direction, and go back to step 2. If it can't be made
-   right tonight, close it unused. Never publish something half finished.
+5. Fix faults yourself, keep Astra's art direction, and go back to step 2. If
+   it can't be made right tonight, close it unused. Never publish something
+   half finished.
 6. With `"auto"`, the setting now: go straight on. Nobody looks after you, so
    if you doubt the page, close it unused.
    With `"show-first"`: `hand <date> --from claude-finish --to chad`, push,
