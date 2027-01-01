@@ -71,9 +71,9 @@ function Posts({ posts }: Pick<DailyHomeProps, "posts">) {
 
 export default function Home({ genome, posts }: DailyHomeProps) {
   return (
-    <div className="max-w-[1200px] mx-auto px-6 pt-10 lg:pt-8">
+    <div className="max-w-[1200px] mx-auto px-6 pt-10 lg:pt-0">
       <section className="relative lg:aspect-[1152/640] lg:[container-type:inline-size]">
-        <div className="relative z-10 lg:w-[56%] lg:pt-[3cqw]">
+        <div className="relative z-10 lg:w-[56%] lg:pt-[6.5cqw]">
           <p className="text-lg lg:text-[1.9cqw] font-medium">{words.greeting}</p>
           <h1 className="font-display font-bold text-[clamp(3.25rem,15vw,7rem)] lg:text-[9.6cqw] leading-[0.9] tracking-[-0.05em] mt-1">
             {words.name}

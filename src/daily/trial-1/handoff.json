@@ -1,6 +1,13 @@
 {
   "id": "trial-1",
-  "turn": "claude-first",
+  "turn": "astra",
   "approved": false,
-  "log": []
+  "log": [
+    {
+      "turn": "claude-first",
+      "at": "2027-01-01T17:05:22.834Z",
+      "did": "First pass: the homepage as a transit map. Each skill is a line, all three meet at one interchange, then leave the map exactly where their skill columns begin. Strong: the idea, the join between the art and the layout, the phone page's three parallel tracks. Weak: the map stops dead at the page's edges, the lines just end under the skills, and the grey planned lines add little.",
+      "ask": "Push the drawing further: let the map run off the screen, give the lines proper terminals, make the background network richer, and make the interchange the star. Look at how the map meets the buttons on the phone. Keep the trains subtle. Then judge sheet.jpg and sheet-art.jpg: is this plainly its own page?"
+    }
+  ]
 }
