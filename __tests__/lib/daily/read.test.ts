@@ -59,6 +59,12 @@ describe("activeDaily", () => {
     expect(activeDaily(DAY, dir)).toBeNull();
   });
 
+  it("never shows a trial in a normal build, even one marked approved", () => {
+    write("trial-1", approved);
+    expect(activeDaily(DAY, dir)).toBeNull();
+    expect(activeDaily("trial-1", dir)).toBeNull();
+  });
+
   it("can be switched off for a build", () => {
     write(DAY, approved);
     process.env.DAILY_OFF = "1";

@@ -91,7 +91,8 @@ describe("approve", () => {
     expect(handoff(DAY).approved).toBe(true);
   });
 
-  it("never approves a trial, or a day that is over", () => {
+  it("never approves a trial, or a day that is over, even when designs publish on their own", () => {
+    publish("auto");
     finish("trial-1");
     expect(() => run("approve", "trial-1", "--did", "x")).toThrow("trial");
     finish(DAY);
