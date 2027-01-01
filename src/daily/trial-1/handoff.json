@@ -1,6 +1,6 @@
 {
   "id": "trial-1",
-  "turn": "astra",
+  "turn": "claude-finish",
   "approved": false,
   "log": [
     {
@@ -8,6 +8,12 @@
       "at": "2027-01-01T17:05:22.834Z",
       "did": "First pass: the homepage as a transit map. Each skill is a line, all three meet at one interchange, then leave the map exactly where their skill columns begin. Strong: the idea, the join between the art and the layout, the phone page's three parallel tracks. Weak: the map stops dead at the page's edges, the lines just end under the skills, and the grey planned lines add little.",
       "ask": "Push the drawing further: let the map run off the screen, give the lines proper terminals, make the background network richer, and make the interchange the star. Look at how the map meets the buttons on the phone. Keep the trains subtle. Then judge sheet.jpg and sheet-art.jpg: is this plainly its own page?"
+    },
+    {
+      "turn": "astra",
+      "at": "2027-01-01T17:49:30.756Z",
+      "did": "Kept the transit map because its angular routes organize the skills, distinct from the flowing artwork, cards and type-led layouts on both sheets. Added a ringed three-colour interchange, separated crossings, local stops, edge-to-edge routes, paired train dashes and terminals beside each heading. Tightened desktop spacing and rerouted phone lines clear of the links. Previewed both schemes. Daily check, content tests, four seeds and scoped lint passed.",
+      "ask": "Check motion and reduced motion in the build, line joins at tablet widths, and the balance of the faint local network on the new sheets. Full lint flagged unrelated BlogTab, AdminPage and blog page errors. Local sync tests failed in temporary Git fixture setup."
     }
   ]
 }

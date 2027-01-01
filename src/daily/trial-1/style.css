@@ -29,6 +29,7 @@
 
 [data-daily="trial-1"] .map-planned {
   stroke: var(--color-border);
+  stroke-linejoin: round;
 }
 
 [data-daily="trial-1"] .map-stop,
@@ -44,13 +45,17 @@
   fill: var(--color-foreground);
   font-size: 15px;
   font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--color-background);
+  stroke-width: 5px;
+  stroke-linejoin: round;
 }
 
 /* A train is a short light dash running inside its line. */
 [data-daily="trial-1"] .map-train {
   stroke: var(--color-background);
-  stroke-dasharray: 34 966;
-  animation: daily-train 48s linear infinite;
+  stroke-dasharray: 13 5 13 969;
+  animation: daily-train 48s linear -9s infinite;
 }
 
 [data-daily="trial-1"] .line-2 .map-train {
@@ -101,5 +106,33 @@
 @media (prefers-reduced-motion: reduce) {
   [data-daily="trial-1"] .map-train {
     animation: none;
+  }
+}
+
+[data-daily="trial-1"] .map-zone {
+  stroke: light-dark(#d9e3ee, #344259);
+}
+
+[data-daily="trial-1"] .map-terminal {
+  box-shadow: inset 0 0 0 3px var(--color-background);
+  background: currentColor;
+}
+
+[data-daily="trial-1"] .map-bridge {
+  stroke: var(--color-background);
+}
+
+@media (width < 64rem) {
+  [data-daily="trial-1"] .map-train {
+    stroke-dasharray: 8 4 8 480;
+    animation-delay: -32s;
+  }
+
+  [data-daily="trial-1"] .line-2 .map-train {
+    animation-delay: -29s;
+  }
+
+  [data-daily="trial-1"] .line-3 .map-train {
+    animation-delay: -45s;
   }
 }

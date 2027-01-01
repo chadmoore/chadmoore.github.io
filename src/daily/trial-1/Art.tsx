@@ -66,29 +66,29 @@ const snap = (n: number) => Math.round(n / 24) * 24;
 
 /** The wide map: lines leave at the left edge of each of three columns. */
 function wideNetwork(rng: Rng): Network {
-  const hub = at(snap(rng.range(740, 850)), snap(rng.range(190, 250)));
-  const lanes = [snap(rng.range(400, 425)), snap(rng.range(490, 520))];
-  const loop = { x: snap(rng.range(1060, 1120)), y: snap(rng.range(300, 340)) };
-  const back = snap(rng.range(550, 575));
-  const enter = [rng.int(0, 1) ? snap(rng.range(660, 720)) : hub.x, snap(rng.range(900, 980)), snap(rng.range(60, 120))];
+  const hub = at(snap(rng.range(790, 836)), snap(rng.range(216, 248)));
+  const lanes = [408, 492];
+  const loop = { x: snap(rng.range(1080, 1120)), y: 336 };
+  const back = 552;
+  const enter = [snap(rng.range(672, 720)), snap(rng.range(948, 1008)), 72];
 
-  const first = [at(enter[0], 0), at(enter[0], 96), at(hub.x, 96), at(hub.x, lanes[0]), at(12, lanes[0]), at(12, 640)];
+  const first = [at(enter[0], 0), at(enter[0], 96), at(hub.x, 96), at(hub.x, lanes[0]), at(12, lanes[0]), at(12, 600)];
   const second = [
     at(enter[1], 0),
     at(enter[1], 144),
     at(hub.x + GAP, 144),
     at(hub.x + GAP, lanes[1]),
     at(396, lanes[1]),
-    at(396, 640),
+    at(396, 600),
   ];
   const third = [
-    at(1152, enter[2]),
+    at(1296, enter[2]),
     at(hub.x + GAP * 2, enter[2]),
     at(hub.x + GAP * 2, loop.y),
     at(loop.x, loop.y),
     at(loop.x, back),
     at(780, back),
-    at(780, 640),
+    at(780, 600),
   ];
   const services = [
     { points: first, stations: stopsAlong(at(hub.x - 40, lanes[0]), at(12, lanes[0]), 3) },
@@ -96,37 +96,68 @@ function wideNetwork(rng: Rng): Network {
     { points: third, stations: stopsAlong(at(loop.x, back), at(780, back), 3) },
   ].map((service, i) => ({ ...service, labels: STOPS[i] }));
 
-  const planned = Array.from({ length: 5 }, () => {
-    const x = snap(rng.range(700, 1130));
-    const turn = snap(rng.range(60, 600));
-    const down = snap(rng.range(300, 620));
-    return rng.int(0, 1)
-      ? [at(1152, turn), at(x, turn), at(x, 640)]
-      : [at(x, 0), at(x, down), at(1152, down)];
-  });
+  const east = loop.x + 80;
+  const planned = [
+    [at(744, 0), at(744, hub.y), at(east, hub.y), at(east, 456), at(3200, 456)],
+    [at(3200, 132), at(1032, 132), at(1032, 420), at(944, 420), at(944, 0)],
+    [at(1104, 0), at(1104, 180), at(3200, 180)],
+    [at(3200, 288), at(984, 288), at(984, 468), at(3200, 468)],
+    [at(3200, 384), at(1232, 384), at(1232, 0)],
+    [at(3200, 516), at(1264, 516), at(1264, 240), at(3200, 240)],
+  ];
   return { services, planned, interchange: hub };
 }
 
-/** The narrow map: lines gather into three parallel tracks down the left edge. */
+/** Enter sideways below the links, then follow the left margin to each skill. */
 function narrowNetwork(rng: Rng): Network {
-  const hub = at(snap(rng.range(190, 250)), 110);
-  const lanes = [168, 208, 248];
-  const services = lanes.map((lane, i) => {
+  const hub = at(rng.int(0, 2) * 12 + 180, 126);
+  const services = [184, 232, 280].map((lane, i) => {
     const track = 8 + i * GAP;
     const x = hub.x + i * GAP;
-    const entry = [at(hub.x, 0), at(hub.x + 90 + rng.int(0, 2) * 24, 0), at(1000, 60)][i];
-    const points =
-      i === 2
-        ? [entry, at(x, 60), at(x, lane), at(track, lane), at(track, 320)]
-        : [entry, at(entry.x, 40), at(x, 40), at(x, lane), at(track, lane), at(track, 320)];
-    return { points, stations: [at(Math.round((x + track) / 2) + 24, lane)], labels: [STOPS[i][0]] };
+    const y = 20 + i * 28;
+    const points = [at(1000, y), at(x, y), at(x, lane), at(track, lane), at(track, 340)];
+    return { points, stations: [at((x + track) / 2 + 22, lane)], labels: [STOPS[i][0]] };
   });
   const planned = [
-    [at(320, 0), at(320, 150 + rng.int(0, 3) * 24), at(1000, 150)],
-    [at(1000, 230), at(288, 230), at(288, 320)],
-    [at(600, 0), at(600, 200), at(430, 200), at(430, 320)],
+    [at(1000, 126), at(304, 126), at(304, 210), at(1000, 210)],
+    [at(1000, 270), at(264, 270), at(264, 164), at(1000, 164)],
+    [at(1000, 306), at(384, 306), at(384, 40), at(1000, 40)],
   ];
   return { services, planned, interchange: hub };
+}
+
+function LocalLines({ planned }: Pick<Network, "planned">) {
+  return (
+    <g className="map-planned" strokeWidth={3}>
+      {planned.map((points, i) => (
+        <g key={i}>
+          <path d={chamfered(points, 24)} />
+          {points.slice(1).map((end, j) => {
+            const start = points[j];
+            const length = Math.hypot(end.x - start.x, end.y - start.y);
+            const count = Math.floor(length / 88);
+            return stopsAlong(start, end, count).map(({ x, y }) => (
+              <circle key={j + "-" + x + "-" + y} cx={x} cy={y} r={4} className="map-stop" />
+            ));
+          })}
+        </g>
+      ))}
+    </g>
+  );
+}
+
+function Interchange({ x, y }: Point) {
+  return (
+    <g transform={`translate(${x + GAP} ${y})`}>
+      <rect x={-41} y={-23} width={82} height={46} rx={23} className="map-stop" />
+      <g className="map-hub">
+        <rect x={-35} y={-17} width={70} height={34} rx={17} strokeWidth={5} />
+        {[-GAP, 0, GAP].map((cx, i) => (
+          <circle key={cx} cx={cx} cy={0} r={5.5} stroke="none" fill="currentColor" className={`line-${i + 1}`} />
+        ))}
+      </g>
+    </g>
+  );
 }
 
 interface MapProps {
@@ -140,11 +171,17 @@ function Map({ network, className, width, height }: MapProps) {
   const { services, planned, interchange } = network;
   return (
     <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} fill="none" className={className}>
-      {planned.map((points, i) => (
-        <path key={i} d={chamfered(points, 36)} className="map-planned" strokeWidth={4} />
-      ))}
+      <LocalLines planned={planned} />
+      {height === 600 && <path d="M1295 72H3200" className="line-3" stroke="currentColor" strokeWidth={LINE_WIDTH} />}
+      <g transform={`translate(${interchange.x + GAP} ${interchange.y}) scale(${height === 340 ? 0.72 : 1})`} className="map-zone">
+        <circle r={51} strokeWidth={14} />
+        <circle r={67} strokeWidth={4} strokeDasharray="2 6" />
+      </g>
       {services.map(({ points }, i) => (
         <g key={i} className={`line-${i + 1}`}>
+          {i === 2 && height === 600 && (
+            <path d={chamfered(points.slice(0, 3), 30)} className="map-bridge" strokeWidth={20} strokeLinejoin="round" />
+          )}
           <path d={chamfered(points, 30)} stroke="currentColor" strokeWidth={LINE_WIDTH} strokeLinejoin="round" />
           <path d={chamfered(points, 30)} pathLength={1000} className="map-train" strokeWidth={4} strokeLinecap="round" />
         </g>
@@ -159,15 +196,7 @@ function Map({ network, className, width, height }: MapProps) {
           </g>
         )),
       )}
-      <rect
-        x={interchange.x - 13}
-        y={interchange.y - 13}
-        width={GAP * 2 + 26}
-        height={26}
-        rx={13}
-        className="map-hub"
-        strokeWidth={5}
-      />
+      <Interchange {...interchange} />
     </svg>
   );
 }
@@ -178,14 +207,14 @@ export default function Art({ seed }: { seed: string }) {
       <Map
         network={wideNetwork(createRng(`line-map|${seed}`))}
         width={1152}
-        height={640}
-        className="hidden lg:block absolute inset-0 w-full h-full"
+        height={600}
+        className="hidden lg:block overflow-visible absolute inset-0 w-full h-full"
       />
-      <div className="lg:hidden overflow-hidden h-80">
+      <div className="lg:hidden mt-6 h-[340px]">
         <Map
           network={narrowNetwork(createRng(`line-map|narrow|${seed}`))}
           width={1000}
-          height={320}
+          height={340}
           className="block max-w-none"
         />
       </div>

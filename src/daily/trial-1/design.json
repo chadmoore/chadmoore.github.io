@@ -1,11 +1,18 @@
 {
   "id": "trial-1",
   "name": "Line Map",
-  "idea": "A transit map where each skill is its own line; all three meet at one interchange, then run down the page to become the skills themselves.",
-  "layout": "map flowing into line strips",
-  "artwork": "octilinear transit network",
-  "motion": "One small train runs slowly along each line, never crossing the text.",
-  "motifs": ["transit map", "three coloured lines", "station dots with labels", "interchange capsule", "running trains"],
+  "idea": "Each skill is a transit line. Three lines meet at a central transfer station and terminate beside the skills they represent.",
+  "layout": "Three skill termini in columns or along a phone margin",
+  "artwork": "Transit map with local lines and a ringed interchange",
+  "motion": "Paired dashes travel along each service at different speeds.",
+  "motifs": [
+    "transit map",
+    "three coloured lines",
+    "station dots with labels",
+    "ringed interchange",
+    "two-car trains",
+    "bullseye terminals"
+  ],
   "displayFont": "grotesk",
   "hue": 250,
   "accentHue": 28,
