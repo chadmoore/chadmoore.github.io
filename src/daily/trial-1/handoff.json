@@ -1,6 +1,6 @@
 {
   "id": "trial-1",
-  "turn": "claude-finish",
+  "turn": "closed",
   "approved": false,
   "log": [
     {
@@ -14,6 +14,12 @@
       "at": "2027-01-01T17:49:30.756Z",
       "did": "Kept the transit map because its angular routes organize the skills, distinct from the flowing artwork, cards and type-led layouts on both sheets. Added a ringed three-colour interchange, separated crossings, local stops, edge-to-edge routes, paired train dashes and terminals beside each heading. Tightened desktop spacing and rerouted phone lines clear of the links. Previewed both schemes. Daily check, content tests, four seeds and scoped lint passed.",
       "ask": "Check motion and reduced motion in the build, line joins at tablet widths, and the balance of the faint local network on the new sheets. Full lint flagged unrelated BlogTab, AdminPage and blog page errors. Local sync tests failed in temporary Git fixture setup."
+    },
+    {
+      "turn": "claude-finish",
+      "at": "2027-01-01T19:57:38.737Z",
+      "did": "Kept Astra's page. Cleaned up three things in the drawing: the green line's crossing, stops half hidden under other lines, and the uneven ring. Closed, because a trial never goes live.",
+      "ask": ""
     }
   ]
 }
