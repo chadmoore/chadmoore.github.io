@@ -57,6 +57,8 @@ import type { ContentData } from "../../src/lib/contentData";
 const typedContent = content as unknown as ContentData;
 
 import { getSpecies, SPECIES_IDS, type SpeciesId } from "@/lib/genome/species";
+import fs from "fs";
+import path from "path";
 import { buildGenome } from "@/lib/genome/genome";
 
 // Pin the genome to one species at a time so every composition is tested.
@@ -69,6 +71,38 @@ jest.mock("@/lib/genome/siteGenome", () => ({
 }));
 
 import Home from "@/app/page";
+
+/** Each style's own artwork (data-art on its hero-art). Unique per style; only Aurora's is the flow lines. */
+const ARTWORK: Record<SpeciesId, string> = {
+  editorial: "halftone",
+  bento: "truchet",
+  terminal: "glyphs",
+  aurora: "flow",
+  poster: "cutouts",
+  swiss: "shapes",
+  brutal: "stickers",
+  index: "plot",
+  split: "contours",
+  blueprint: "drawing",
+};
+
+describe("artworks", () => {
+  it("are all different", () => {
+    expect(new Set(Object.values(ARTWORK)).size).toBe(SPECIES_IDS.length);
+  });
+
+  it("never borrow the flow lines outside Aurora", () => {
+    const dir = path.join(process.cwd(), "src/components");
+    const files = [
+      ...fs.readdirSync(path.join(dir, "species")).map((f) => path.join(dir, "species", f)),
+      ...fs.readdirSync(path.join(dir, "art")).map((f) => path.join(dir, "art", f)),
+    ].filter((f) => !/AuroraHome|shared\.tsx/.test(f));
+    for (const file of files) {
+      expect([file, /HeroArt|GenerativeHero|DriftLayer|flowField/.test(fs.readFileSync(file, "utf8"))]).toEqual([file, false]);
+    }
+  });
+});
+
 
 describe.each(SPECIES_IDS)("Homepage (%s species)", (species) => {
   beforeEach(() => {
@@ -122,6 +156,12 @@ describe.each(SPECIES_IDS)("Homepage (%s species)", (species) => {
   it("renders the generative hero backdrop", () => {
     render(<Home />);
     expect(screen.getByTestId("hero-art").querySelector("svg")).not.toBeNull();
+  });
+
+  it("draws its own artwork, and only Aurora uses the flow lines", () => {
+    render(<Home />);
+    const art = screen.getByTestId("hero-art").getAttribute("data-art");
+    expect(art).toBe(ARTWORK[species]);
   });
 
   it("draws the moving lines only if the style declares them", () => {

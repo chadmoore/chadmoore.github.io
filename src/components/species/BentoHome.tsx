@@ -12,7 +12,8 @@ import { siteConfig } from "@/lib/siteConfig";
 import { content } from "@/lib/content";
 import { formatPostDate } from "@/lib/dates";
 import PostSigil from "@/components/PostSigil";
-import { featureIcons, getCtas, HeroArt, type SpeciesHomeProps } from "./shared";
+import { BentoArt } from "@/components/art";
+import { featureIcons, getCtas, type SpeciesHomeProps } from "./shared";
 
 const tile = "rounded-xl border border-border bg-surface/70 backdrop-blur-md p-6";
 /** Skill cards split their row evenly on desktop: one column per card (up to 4). */
@@ -28,7 +29,7 @@ export default function BentoHome({ genome, posts }: SpeciesHomeProps) {
     <div className="max-w-6xl mx-auto px-4 md:px-6 py-8 md:py-12">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 auto-rows-[minmax(8.5rem,auto)]">
         <section className={`${tile} relative col-span-2 row-span-2 overflow-hidden flex flex-col justify-between min-h-[22rem]`}>
-          <HeroArt genome={genome} className="absolute inset-0 opacity-90" />
+          <BentoArt seed={genome.seed} className="absolute right-4 top-4 w-[62%] h-[52%]" />
           <p className="relative font-mono text-sm text-accent">{content.home.greeting}</p>
           <div className="relative">
             <h1 className="font-display text-5xl md:text-7xl font-semibold tracking-tight leading-[0.95]">

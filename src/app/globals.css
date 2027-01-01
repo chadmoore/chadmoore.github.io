@@ -286,6 +286,143 @@
   border-color: var(--color-foreground);
 }
 
+/* ══ Artwork ════════════════════════════════════════════════════════
+ * Each species draws its own picture (src/components/art/). Motion is
+ * plain CSS so frozen archive pages keep it. It loops, stays slow, and
+ * stops for reduced motion and in the still archive thumbnails.
+ */
+[data-art] svg * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Terminal: four frames of glyphs, one shown at a time. */
+.art-term-frame {
+  animation: art-term-frame 5.6s steps(1, end) infinite;
+}
+@keyframes art-term-frame {
+  0% { opacity: 1; }
+  25% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Blueprint: each stroke draws, the drawing holds, fades and draws again. */
+.art-bp-draw {
+  stroke-dasharray: 1;
+  animation: art-bp-draw 16s ease-in-out infinite backwards;
+}
+@keyframes art-bp-draw {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  35% { stroke-dashoffset: 0; }
+  85% { stroke-dashoffset: 0; opacity: 1; }
+  95%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.art-bp-fade {
+  animation: art-bp-fade 16s ease-in-out infinite;
+}
+@keyframes art-bp-fade {
+  0%, 30% { opacity: 0; }
+  45%, 85% { opacity: 1; }
+  95%, 100% { opacity: 0; }
+}
+
+/* Swiss: quarter turns on their own beat. */
+.art-swiss-turn {
+  animation: art-swiss-turn 32s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes art-swiss-turn {
+  0%, 18% { transform: rotate(0deg); }
+  25%, 43% { transform: rotate(90deg); }
+  50%, 68% { transform: rotate(180deg); }
+  75%, 93% { transform: rotate(270deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Editorial: a band of the second ink passes slowly across the plate. */
+.art-ed-sheen {
+  transform-box: view-box;
+  animation: art-ed-sheen 16s ease-in-out infinite;
+}
+@keyframes art-ed-sheen {
+  from { transform: translateX(0); }
+  to { transform: translateX(920px); }
+}
+
+/* Bento: a tile turns a quarter, holds, turns again. */
+.art-bento-turn {
+  animation: art-bento-turn 24s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes art-bento-turn {
+  0%, 46% { transform: rotate(0deg); }
+  50%, 96% { transform: rotate(90deg); }
+  100% { transform: rotate(180deg); }
+}
+
+/* Poster: giant shapes sway very slowly. */
+.art-poster-sway {
+  animation: art-poster-sway 40s ease-in-out infinite alternate;
+}
+@keyframes art-poster-sway {
+  from { transform: rotate(-5deg) translate(-1.5%, 0); }
+  to { transform: rotate(5deg) translate(1.5%, 1%); }
+}
+
+/* Neo-brutal: stickers hop between three spots in sharp steps. */
+.art-brutal-hop {
+  animation: art-brutal-hop 7.5s steps(1, end) infinite;
+}
+@keyframes art-brutal-hop {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  33.3% { transform: translate(var(--hop-x1), var(--hop-y1)) rotate(var(--hop-r1)); }
+  66.6% { transform: translate(var(--hop-x2), var(--hop-y2)) rotate(var(--hop-r2)); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+/* Index: bars breathe, a cursor sweeps the plot. */
+.art-index-bar {
+  transform-origin: bottom;
+  animation: art-index-bar 6s ease-in-out infinite alternate;
+}
+@keyframes art-index-bar {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.86); }
+}
+.art-index-cursor {
+  transform-box: view-box;
+  animation: art-index-cursor 10s linear infinite;
+}
+@keyframes art-index-cursor {
+  from { transform: translateX(0); }
+  to { transform: translateX(560px); }
+}
+
+/* Split: contour families turn slowly and breathe. */
+.art-split-drift {
+  animation: art-split-turn 90s linear infinite, art-split-breathe 14s ease-in-out infinite alternate;
+}
+.art-split-reverse {
+  animation-direction: reverse, alternate;
+}
+@keyframes art-split-turn {
+  to { rotate: 360deg; }
+}
+@keyframes art-split-breathe {
+  from { scale: 0.96; }
+  to { scale: 1.04; }
+}
+
+/* Stopped: reduced motion, or archive thumbnails (?still marks <html> via the archive's script). */
+@media (prefers-reduced-motion: reduce) {
+  [data-art] svg * { animation: none; }
+  .art-term-frame ~ .art-term-frame { opacity: 0; }
+}
+:root[data-still] [data-art] svg * {
+  animation: none;
+}
+:root[data-still] .art-term-frame ~ .art-term-frame {
+  opacity: 0;
+}
+
 /* Blinking block caret (terminal prompt). */
 .caret {
   display: inline-block;

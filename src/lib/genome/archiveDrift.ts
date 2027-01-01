@@ -10,6 +10,7 @@
 import { startDrift } from "./driftAnimation";
 import { GENOME_META_NAME } from "./freeze";
 import { getSpecies, type SpeciesId } from "./species";
+import { ROTATION_START } from "./rotation";
 import type { ArchiveEntry } from "./archive";
 
 function readEntry(doc: Document): ArchiveEntry | null {
@@ -28,12 +29,17 @@ function readEntry(doc: Document): ArchiveEntry | null {
  * so a page of cards never has several animations running at once.
  */
 export function bootArchiveDrift(doc: Document, search = ""): number {
-  if (new URLSearchParams(search).has("still")) return 0;
+  if (new URLSearchParams(search).has("still")) {
+    doc.documentElement.dataset.still = "";
+    return 0;
+  }
   const entry = readEntry(doc);
   if (!entry) return 0;
   const genome = { seed: entry.seed, accentHue: entry.accentHue, chroma: entry.chroma };
-  // Days of still styles keep only the colour drift, even if their page has a canvas.
-  if (getSpecies(entry.species as SpeciesId).motion !== "lines") {
+  // Days archived before each style had its own artwork really had the lines, so they keep them.
+  // Later days of styles without the lines keep only the colour drift.
+  const hadLines = entry.day < ROTATION_START || getSpecies(entry.species as SpeciesId).motion === "lines";
+  if (!hadLines) {
     startDrift(null, genome);
     return 0;
   }

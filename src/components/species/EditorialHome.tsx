@@ -11,7 +11,8 @@ import { siteConfig } from "@/lib/siteConfig";
 import { content } from "@/lib/content";
 import { formatPostDate } from "@/lib/dates";
 import PostSigil from "@/components/PostSigil";
-import { getCtas, HeroArt, type SpeciesHomeProps } from "./shared";
+import { EditorialArt } from "@/components/art";
+import { getCtas, type SpeciesHomeProps } from "./shared";
 
 export default function EditorialHome({ genome, posts }: SpeciesHomeProps) {
   return (
@@ -65,7 +66,7 @@ export default function EditorialHome({ genome, posts }: SpeciesHomeProps) {
               </Link>
             </div>
             <figure className="relative aspect-[4/5] border border-border overflow-hidden">
-              <HeroArt genome={genome} className="absolute inset-0" lines={48} />
+              <EditorialArt seed={genome.seed} className="absolute inset-0" />
             </figure>
           </div>
           <ol className="md:col-span-8 border-t border-border">

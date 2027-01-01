@@ -10,7 +10,8 @@ import { siteConfig } from "@/lib/siteConfig";
 import { content } from "@/lib/content";
 import { formatPostDate } from "@/lib/dates";
 import PostSigil from "@/components/PostSigil";
-import { featureIcons, getCtas, HeroArt, type SpeciesHomeProps } from "./shared";
+import { SplitArt } from "@/components/art";
+import { featureIcons, getCtas, type SpeciesHomeProps } from "./shared";
 
 export default function SplitHome({ genome, posts }: SpeciesHomeProps) {
   return (
@@ -39,7 +40,7 @@ export default function SplitHome({ genome, posts }: SpeciesHomeProps) {
           </nav>
         </div>
         <div className="relative h-40 md:h-auto md:flex-1 md:max-h-72 -mx-8 md:-mx-12 -mb-8 md:-mb-12">
-          <HeroArt genome={genome} className="absolute inset-0 text-accent" lines={36} />
+          <SplitArt seed={genome.seed} className="absolute inset-0" />
         </div>
       </aside>
 

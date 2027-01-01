@@ -10,13 +10,14 @@ import { siteConfig } from "@/lib/siteConfig";
 import { content } from "@/lib/content";
 import { formatPostDate } from "@/lib/dates";
 import PostSigil from "@/components/PostSigil";
-import { getCtas, HeroArt, type SpeciesHomeProps } from "./shared";
+import { PosterArt } from "@/components/art";
+import { getCtas, type SpeciesHomeProps } from "./shared";
 
 export default function PosterHome({ genome, posts }: SpeciesHomeProps) {
   return (
     <div>
       <section className="relative isolate min-h-[78vh] flex flex-col justify-end overflow-hidden bg-accent/10 border-b-4 border-foreground">
-        <HeroArt genome={genome} className="absolute inset-0 -z-10" lines={56} weight={2.5} />
+        <PosterArt seed={genome.seed} className="absolute inset-0 -z-10" />
         <div className="max-w-6xl w-full mx-auto px-6 pb-10">
           <p className="font-mono text-sm mb-4">{content.home.greeting}</p>
           <h1 className="font-display text-[clamp(3.25rem,12vw,10.5rem)] leading-[0.84] max-w-[8ch]">
