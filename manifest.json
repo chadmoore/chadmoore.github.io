@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "day": "2027-01-01",
+      "folder": "2027-01-01",
+      "generation": 314,
+      "species": "bento",
+      "speciesName": "Bento",
+      "id": "314a92",
+      "seed": "2027-01-01|iteration-with-agents",
+      "scheme": "auto",
+      "hue": 300.2,
+      "accentHue": 150.2,
+      "chroma": 0.175,
+      "radiusRem": 1.25,
+      "displayFont": "grotesk"
+    },
+    {
       "day": "2026-12-31",
       "folder": "2026-12-31",
       "generation": 313,
