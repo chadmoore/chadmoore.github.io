@@ -38,3 +38,9 @@
 ## Design species
 - The site's look comes from dated design species in `src/lib/genome/species.ts`, each with a homepage in `src/components/species/`. To add or retire one (e.g. the monthly species scout), follow `docs/species-scout.md`. Every species needs an `added` date (ISO, the day it is added); never edit an existing species' date.
 - Generation info appears in a species homepage only as one short, text-only label that belongs to the style (Terminal's window title, Editorial's page number), marked `data-generation-label`; otherwise it stays in the footer. `__tests__/app/home.test.tsx` enforces this. See docs/species-scout.md.
+
+## Daily design (Claude and Astra in turns)
+- A day can have its own homepage in `src/daily/<date>/`, made in turns. Before touching that folder, read `docs/daily-design.md`, and check `handoff.json` for whose turn it is.
+- On a design turn, change only files in that one folder. No Git, installs, network or other files if you are Astra; the sync on the PC sends your work.
+- `npm run daily -- check <date>` must pass before you hand over, and handing over (`npm run daily -- hand …`) is the last thing you do.
+- These pages may draw their artwork as inline SVG. Every other rule here still holds.

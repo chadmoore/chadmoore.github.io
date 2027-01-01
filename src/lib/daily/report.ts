@@ -34,10 +34,18 @@ export interface Report extends Measured {
   notes: string[];
 }
 
-/** Above this the first screens count as the same page. */
-export const SAME_PAGE = 0.6;
-/** Above this two artworks count as the same picture. */
-export const SAME_ART = 0.6;
+/**
+ * Above this the first screens count as the same page. Measured on the
+ * first 12 days: two days of one style were 65% alike or more, days of
+ * different styles 32% or less.
+ */
+export const SAME_PAGE = 0.5;
+/**
+ * Above this two artworks count as the same picture. It catches a copy,
+ * not one way of drawing used twice with another seed (two flow-line
+ * days measure 10 to 20%), so sheet-art.jpg still needs an eye.
+ */
+export const SAME_ART = 0.5;
 /** Less change than this in a few seconds reads as a still picture. */
 const BARELY_MOVES = 0.0005;
 /** More change than this is no longer subtle. */

@@ -6,6 +6,8 @@
  *   npm run daily -- check <id>                  everything that can be checked without pictures
  *   npm run daily -- hand <id> --from <turn> --to <turn> --did "…" --ask "…"
  *   npm run daily -- approve <id> --did "…"      last step before publishing; refuses trials
+ *   git diff --name-only origin/main...HEAD | npm run daily -- scope <id>
+ *                                                fails if a branch changes more than its design
  *   npm run daily -- retire                      drop the code of designs whose day is over
  *   npm run daily -- preview <id>                a quick page to open from disk, without a full build
  *   npm run daily -- page <id>                   the built page as one file, for showing Chad
@@ -29,17 +31,21 @@ import {
   type Handoff,
   type Turn,
 } from "../src/lib/daily/design";
-import { checkFolder } from "../src/lib/daily/guard";
+import { checkFolder, outsideFiles } from "../src/lib/daily/guard";
 import { RECENT_DAYS } from "../src/lib/daily/limits";
 import { uniquenessProblems } from "../src/lib/daily/unique";
 
 const CODE_FILE = /\.(tsx|css)$/;
+/** "show-first": Chad sees each page before it may run. "auto": a design that passes runs by itself. */
+const SETTINGS_FILE = path.join("src", "daily", "settings.json");
 
 export interface Context {
   /** Repository root. */
   root: string;
   now: Date;
   print: (line: string) => void;
+  /** Reads what was piped in. */
+  input?: () => string;
 }
 
 const dailyDir = (ctx: Context) => path.join(ctx.root, "src", "daily");
@@ -173,11 +179,22 @@ function move(ctx: Context, id: string, { from, to, did, ask }: Move, approved =
   ctx.print(`${id}: ${from} handed to ${to}.`);
 }
 
+/** Whether a design may run without Chad seeing it. Anything unclear means he sees it. */
+function publishesAlone(ctx: Context): boolean {
+  const file = path.join(ctx.root, SETTINGS_FILE);
+  if (!fs.existsSync(file)) return false;
+  const settings = JSON.parse(fs.readFileSync(file, "utf8")) as { publish?: unknown };
+  return settings.publish === "auto";
+}
+
 function approve(ctx: Context, id: string, did: string): void {
   if (isTrialId(id)) throw new Error("a trial can't be published");
   if (id < siteDay(ctx.now)) throw new Error(`${id} is over; carry the design to a new day with: new <day> --from ${id}`);
   const { turn } = readHandoff(ctx, id);
   if (turn !== "claude-finish" && turn !== "chad") throw new Error(`it is ${turn}'s turn on ${id}; it can't be approved yet`);
+  if (turn === "claude-finish" && !publishesAlone(ctx)) {
+    throw new Error(`${SETTINGS_FILE} says to show Chad first: hand ${id} to chad, and approve it on his yes`);
+  }
   check(ctx, id);
   move(ctx, id, { from: turn, to: "closed", did, ask: "" }, true);
 }
@@ -195,6 +212,13 @@ function retire(ctx: Context): void {
     for (const name of code) fs.rmSync(path.join(folderOf(ctx, id), name));
     if (code.length > 0) ctx.print(`Retired ${id}.`);
   }
+}
+
+/** Fails if a branch changes anything but its own design. Takes the changed paths, one a line. */
+function scope(ctx: Context, id: string, changed: string): void {
+  const outside = outsideFiles(changed.split("\n").filter(Boolean), id);
+  if (outside.length > 0) throw new Error(`changed outside src/daily/${id}:\n- ${outside.join("\n- ")}`);
+  ctx.print(`Only ${id} changed.`);
 }
 
 /** Makes a built page self-contained: no scripts, fonts inside. */
@@ -256,6 +280,7 @@ export function runDaily(args: readonly string[], ctx: Context): void {
         ask: option(args, "ask") ?? "",
       }),
     approve: () => approve(ctx, id, option(args, "did") ?? ""),
+    scope: () => scope(ctx, id, ctx.input?.() ?? ""),
     retire: () => retire(ctx),
     preview: () => preview(ctx, id),
     page: () => page(ctx, id),
@@ -268,7 +293,7 @@ export function runDaily(args: readonly string[], ctx: Context): void {
 /* istanbul ignore next -- the command line wrapper */
 if (require.main === module) {
   try {
-    runDaily(process.argv.slice(2), { root: process.cwd(), now: new Date(), print: console.log });
+    runDaily(process.argv.slice(2), { root: process.cwd(), now: new Date(), print: console.log, input: () => fs.readFileSync(0, "utf8") });
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;

@@ -77,6 +77,11 @@ describe("a day with a design of its own", () => {
     mockActiveDaily.mockReturnValue({ design });
     expect(getSiteGenome(day).id).not.toBe(style.id);
   });
+
+  it("keeps the artwork that was approved, whatever day it is built on", () => {
+    mockActiveDaily.mockReturnValue({ design });
+    expect(getSiteGenome(new Date("2026-12-20T12:00:00Z")).seed).toBe(getSiteGenome(day).seed);
+  });
 });
 
 describe("siteBuildDate and dayOf", () => {

@@ -46,8 +46,9 @@ function withDaily(genome: Genome, day: string): Genome {
   const daily = activeDaily(day);
   if (!daily) return genome;
   const { id, name, hue, accentHue, chroma, radiusRem, displayFont } = daily.design;
-  // A seed of its own, so the archive keeps it apart from a style shown earlier the same day.
-  const seed = `${genome.seed}|daily`;
+  // The design's own seed: its artwork is the one that was looked at and
+  // approved, whenever it is built and whatever is posted that day.
+  const seed = `daily|${id}`;
   return {
     ...genome,
     seed,
