@@ -19,6 +19,8 @@ const folder = (id: string) => join(root, "src", "daily", id);
 const handoff = (id: string) => JSON.parse(readFileSync(join(folder(id), "handoff.json"), "utf8"));
 const run = (...args: string[]) => runDaily(args, ctx);
 
+const publish = (mode: string) => writeFileSync(join(root, "src", "daily", "settings.json"), JSON.stringify({ publish: mode }));
+
 /** Fills a started folder with a small design that passes the checks. */
 function fill(id: string, design: object = {}) {
   const base = {
@@ -40,6 +42,7 @@ function finish(id: string, design: object = {}) {
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "daily-cli-"));
   mkdirSync(join(root, "src", "daily"), { recursive: true });
+  publish("auto");
   printed = [];
   ctx = { root, now: new Date("2027-01-04T20:00:00Z"), print: (line) => printed.push(line) };
 });
@@ -79,6 +82,15 @@ describe("the handoff", () => {
 });
 
 describe("approve", () => {
+  it("waits for Chad while the setting says to show him first", () => {
+    publish("show-first");
+    finish(DAY);
+    expect(() => run("approve", DAY, "--did", "x")).toThrow("show Chad first");
+    run("hand", DAY, "--from", "claude-finish", "--to", "chad", "--did", "x", "--ask", "look");
+    run("approve", DAY, "--did", "he said yes");
+    expect(handoff(DAY).approved).toBe(true);
+  });
+
   it("never approves a trial, or a day that is over", () => {
     finish("trial-1");
     expect(() => run("approve", "trial-1", "--did", "x")).toThrow("trial");
@@ -120,6 +132,15 @@ describe("new --from", () => {
     finish("2027-01-04");
     run("approve", "2027-01-04", "--did", "x");
     expect(() => run("new", DAY, "--from", "2027-01-04")).toThrow("approved");
+  });
+});
+
+describe("scope", () => {
+  const scope = (changed: string) => runDaily(["scope", DAY], { ...ctx, input: () => changed });
+
+  it("passes a branch that changes only its design, and names anything else", () => {
+    expect(() => scope(`src/daily/${DAY}/Home.tsx\n`)).not.toThrow();
+    expect(() => scope(`src/daily/${DAY}/Home.tsx\npackage.json\n`)).toThrow("package.json");
   });
 });
 

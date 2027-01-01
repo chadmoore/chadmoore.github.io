@@ -53,6 +53,7 @@ jobs:
           DESIGN_ARCHIVE_DIR: ${{ github.workspace }}/.design-archive
         run: |
           export DAILY_PREVIEW="${DESIGN_BRANCH#design/}"
+          export GENOME_DATE="$DAILY_PREVIEW"
           rm -rf src/app/api
           STATIC_EXPORT=1 npm run build
       - name: Take pictures

@@ -34,11 +34,20 @@ The site's look is grown, not picked. Three layers, all in `src/lib/genome/`:
 
 - **Design species** (`species.ts`, `components/species/`): each generation is born into a whole-site style — Editorial, Bento, Terminal, Aurora, Poster, Swiss, Neo-brutal, Index, Split or Blueprint — with its own homepage composition, type families and page backdrop. Every species follows the visitor's light or dark setting, with a designed look for each (`light-dark()` tokens in `globals.css`).
 - **Rotation** (`rotation.ts`): from 2027-01-02 days are dealt in rounds. Each round shows every living species once in a seeded order, a species never returns within a bit over half a round (across round boundaries too), and a species new to the rotation goes first in its first round. A round's pool is fixed by what was living on its first day, so adding or retiring a species (by its `retired` date) never changes a day already shown. Days before the rotation keep the older weighted pick, so they rebuild exactly. Species retire a year after they were added.
-- **Build-time genome** (`genome.ts`, `siteGenome.ts`): every build seeds a PRNG from the UTC day plus the newest post's slug, picks the species, then mutates hue, accent, chroma, radius and display face within the species' ranges. These land as CSS custom properties and `data-species` / `data-scheme` attributes on `<html>`; `globals.css` derives the OKLCH palette and the species' shell styling from them. The deploy workflow also runs daily, so each day is a new generation (shown in the footer). Set `GENOME_SEED` to pin a look, or `GENOME_DATE=YYYY-MM-DD` to build another day's generation.
+- **Build-time genome** (`genome.ts`, `siteGenome.ts`): every build seeds a PRNG from the day (New York time, so an evening push never shows tomorrow early) plus the newest post's slug, picks the species, then mutates hue, accent, chroma, radius and display face within the species' ranges. These land as CSS custom properties and `data-species` / `data-scheme` attributes on `<html>`; `globals.css` derives the OKLCH palette and the species' shell styling from them. The deploy workflow also runs daily, so each day is a new generation (shown in the footer). Set `GENOME_SEED` to pin a look, or `GENOME_DATE=YYYY-MM-DD` to build another day's generation.
 - **Post-driven art** (`topics.ts`, `art.ts`): each post gets a sigil grown from its slug and coloured by topic (AI → cyan, sci-fi → violet, gaming → magenta). Recent topics, weighted toward the newest, pull the site's hue toward their colour, so a run of posts on one beat visibly tints everything.
 - **Live drift** (`drift.ts`, `components/DriftLayer.tsx`): in the browser, `--drift` shifts the hue through the visitor's local day, and in styles that declare `motion: "lines"` (Aurora today) a few long, soft lines drift slowly over the hero art, each fading in and out (it pauses offscreen and in hidden tabs). Every other style stays still apart from its own small touches, like Terminal's caret. Reduced-motion visitors get the colour drift only.
 
 The hero art and sigils are server-rendered SVG, so the only client JavaScript added is the small drift layer.
+
+### A Design of Its Own Each Day
+
+A day can have a homepage designed just for it, made in turns by two AIs: Claude draws the first pass, ChatGPT's Astra refines it on a PC and makes sure it is unlike the last two weeks, and Claude checks it and puts it live. See [docs/daily-design.md](docs/daily-design.md).
+
+- A design lives in `src/daily/<date>/` on its own branch, `design/<date>`. The site uses it only on its day and only once approved (`src/lib/daily/`); any other day runs a species from the rotation.
+- `npm run daily` holds the commands both sides use. Its `check` limits a design to markup, drawing and scoped styles, and compares it in words with recent ones.
+- The **Daily preview** workflow builds each `design/**` branch, photographs it on desktop and phone in light and dark, and sets it beside every look of the last two weeks. The pictures go to the `design-previews` branch.
+- `scripts/daily-sync.mjs` does the Git work on the PC, so that Astra only ever edits files.
 
 ### Design Archive
 
@@ -127,7 +136,7 @@ Content here...
 ```bash
 npm install
 npm run dev       # http://localhost:3000 (with admin panel + API routes)
-npm test          # 642 tests across 48 suites
+npm test          # 734 tests across 56 suites (and 6 per daily design)
 npm run build     # static export to ./out
 npm run lint:quality  # ESLint code-smell check (0 warnings allowed)
 ```
@@ -140,15 +149,16 @@ A monthly **species scout** keeps the design current: a Claude Duet scheduled ta
 
 ## Testing
 
-Jest + React Testing Library with 642 tests across 48 suites mirroring the `src/` structure. Mocking strategy: `fs` and `gray-matter` mocked in content tests, `child_process` mocked for git publish tests, `next/link`, `next/navigation`, and `@/lib/siteConfig` mocked in component tests. `siteConfig` is mocked via `jest.requireActual` so component behavior tests stay isolated from admin-panel content changes.
+Jest + React Testing Library with 734 tests across 56 suites mirroring the `src/` structure. Mocking strategy: `fs` and `gray-matter` mocked in content tests, `child_process` mocked for git publish tests, `next/link`, `next/navigation`, and `@/lib/siteConfig` mocked in component tests. `siteConfig` is mocked via `jest.requireActual` so component behavior tests stay isolated from admin-panel content changes.
 
 | Suite | Description |
 | --- | --- |
 | `app/` | Page-level smoke tests (9 suites) |
 | `components/` | species homepages (via `app/home`), `ArchiveCard`, `DevEditLink`, `DriftLayer`, `Footer`, `GenerativeHero`, `Header`, `Markdown`, `PostSigil`, `ProjectsList`, `SkillsGrid`, `TogglePill` |
 | `content/` | CV JSON data shape |
-| `lib/` | `admin`, `blog`, `dates`, `linkedin`, `siteConfig`, `skills`, `genome/*` (PRNG, species, rotation, genome, topics, art, drift, archive, freeze, archive manifest) |
-| `scripts/` | PDF generation from CV data, design archive step |
+| `lib/` | `admin`, `blog`, `dates`, `linkedin`, `siteConfig`, `skills`, `daily/*` (daily designs: format, reading, guard, uniqueness, report), `genome/*` (PRNG, species, rotation, genome, topics, art, drift, archive, freeze, archive manifest) |
+| `scripts/` | PDF generation from CV data, design archive step, daily design commands and PC sync |
+| `daily/` | The content contract, run on every design in `src/daily/` |
 
 ## Code Quality
 

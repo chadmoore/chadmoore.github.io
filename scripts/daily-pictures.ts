@@ -167,7 +167,7 @@ const ISOLATE_ART = `(() => {
     .map(el => el.getBoundingClientRect()).filter(r => r.width > 8 && r.height > 8 && r.top < innerHeight)[0];
   if (!art) return null;
   const style = document.createElement("style");
-  style.textContent = 'body *{visibility:hidden!important}[data-testid="hero-art"],[data-testid="hero-art"] *{visibility:visible!important}';
+  style.textContent = '*{transition:none!important}body *{visibility:hidden!important}[data-testid="hero-art"],[data-testid="hero-art"] *{visibility:visible!important}';
   document.head.append(style);
   const x = Math.max(0, art.left), y = Math.max(0, art.top);
   return { x, y, scale: 1, width: Math.min(innerWidth, art.right) - x, height: Math.min(innerHeight, art.bottom) - y };
