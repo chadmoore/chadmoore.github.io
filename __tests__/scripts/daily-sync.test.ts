@@ -85,6 +85,14 @@ it("sends the finished turn to the design's branch once, and touches nothing els
   expect(remoteHead("main")).toBe(main);
 });
 
+it("sends a design that Astra left untouched, as a finished turn", () => {
+  sync();
+  setTurn(pc, "claude-finish");
+  expect(sync()).toContain("SENT");
+  git(claude, "fetch", "-q", "origin");
+  expect(git(claude, "diff", "--name-only", `design/${ID}`, `origin/design/${ID}`)).toBe(`${FOLDER}/handoff.json`);
+});
+
 it("sends nothing at all if anything outside the folder changed", () => {
   sync();
   const before = remoteHead(`design/${ID}`);

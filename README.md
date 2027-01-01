@@ -42,7 +42,7 @@ The hero art and sigils are server-rendered SVG, so the only client JavaScript a
 
 ### A Design of Its Own Each Day
 
-A day can have a homepage designed just for it, made in turns by two AIs: Claude draws the first pass, ChatGPT's Astra refines it on a PC and makes sure it is unlike the last two weeks, and Claude checks it and puts it live. See [docs/daily-design.md](docs/daily-design.md).
+A day can have a homepage designed just for it, made in turns by two AIs: Claude draws the first pass, ChatGPT's Astra is its art director on a PC and compares it with the last two weeks, and Claude checks it and puts it live. See [docs/daily-design.md](docs/daily-design.md).
 
 - A design lives in `src/daily/<date>/` on its own branch, `design/<date>`. The site uses it only on its day and only once approved (`src/lib/daily/`); any other day runs a species from the rotation.
 - `npm run daily` holds the commands both sides use. Its `check` limits a design to markup, drawing and scoped styles, and compares it in words with recent ones.
@@ -137,7 +137,7 @@ Content here...
 ```bash
 npm install
 npm run dev       # http://localhost:3000 (with admin panel + API routes)
-npm test          # 768 tests across 58 suites (and 6 per daily design)
+npm test          # 770 tests across 58 suites (and 6 per daily design)
 npm run build     # static export to ./out
 npm run lint:quality  # ESLint code-smell check (0 warnings allowed)
 ```
@@ -150,7 +150,7 @@ A monthly **species scout** keeps the design current: a Claude Duet scheduled ta
 
 ## Testing
 
-Jest + React Testing Library with 768 tests across 58 suites mirroring the `src/` structure. Mocking strategy: `fs` and `gray-matter` mocked in content tests, `child_process` mocked for git publish tests, `next/link`, `next/navigation`, and `@/lib/siteConfig` mocked in component tests. `siteConfig` is mocked via `jest.requireActual` so component behavior tests stay isolated from admin-panel content changes.
+Jest + React Testing Library with 770 tests across 58 suites mirroring the `src/` structure. Mocking strategy: `fs` and `gray-matter` mocked in content tests, `child_process` mocked for git publish tests, `next/link`, `next/navigation`, and `@/lib/siteConfig` mocked in component tests. `siteConfig` is mocked via `jest.requireActual` so component behavior tests stay isolated from admin-panel content changes.
 
 | Suite | Description |
 | --- | --- |

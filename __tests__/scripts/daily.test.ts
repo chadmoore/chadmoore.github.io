@@ -81,6 +81,19 @@ describe("the handoff", () => {
   });
 });
 
+describe("a design Astra left untouched", () => {
+  it("is handed back, checked and approved like any other", () => {
+    run("new", DAY);
+    fill(DAY);
+    run("hand", DAY, "--from", "claude-first", "--to", "astra", "--did", "first pass", "--ask", "");
+    const before = readFileSync(join(folder(DAY), "Home.tsx"), "utf8");
+    run("hand", DAY, "--from", "astra", "--to", "claude-finish", "--did", "left as it is: excellent already", "--ask", "");
+    expect(readFileSync(join(folder(DAY), "Home.tsx"), "utf8")).toBe(before);
+    run("approve", DAY, "--did", "checked");
+    expect(handoff(DAY).approved).toBe(true);
+  });
+});
+
 describe("approve", () => {
   it("waits for Chad while the setting says to show him first", () => {
     publish("show-first");
