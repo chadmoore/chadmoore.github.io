@@ -73,6 +73,13 @@ export interface Genome {
   radiusRem: number;
   displayFont: DisplayFont;
   tint: TopicTint | null;
+  /** Set when the day has a design of its own (src/daily/<id>/) instead of a style from the rotation. */
+  daily?: { id: string; name: string };
+}
+
+/** What the look is called: the day's own design, or the style from the rotation. */
+export function genomeName(genome: Genome): string {
+  return genome.daily?.name ?? getSpecies(genome.species).name;
 }
 
 /** Whole days since the first post. */

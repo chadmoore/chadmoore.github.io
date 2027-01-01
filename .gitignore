@@ -46,3 +46,6 @@ CODEBASE_REVIEW.*
 
 # design archive checkout (deploy workflow)
 /.design-archive/
+
+# pictures and status for the daily design handoff (scripts/daily-sync.mjs)
+/daily-pictures/

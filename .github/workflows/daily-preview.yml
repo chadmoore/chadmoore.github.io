@@ -1,0 +1,110 @@
+name: Daily preview
+
+# Checks and photographs a daily design each time its branch changes, so
+# both who make it can see it (docs/daily-design.md). It never deploys.
+on:
+  push:
+    branches: ["design/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DESIGN_BRANCH: ${{ github.ref_name }}
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - name: Check the design
+        run: npm run daily -- check "${DESIGN_BRANCH#design/}"
+      - run: npx jest
+
+  pictures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Nothing the design's code runs can reach the repository's token.
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - name: Get the design archive
+        uses: actions/checkout@v4
+        with:
+          ref: design-archive
+          path: .design-archive
+          persist-credentials: false
+      - name: Build
+        env:
+          DESIGN_ARCHIVE_DIR: ${{ github.workspace }}/.design-archive
+        run: |
+          export DAILY_PREVIEW="${DESIGN_BRANCH#design/}"
+          rm -rf src/app/api
+          STATIC_EXPORT=1 npm run build
+      - name: Take pictures
+        run: |
+          id="${DESIGN_BRANCH#design/}"
+          npx tsx scripts/daily-pictures.ts --id "$id" --to pictures
+          npm run daily -- page "$id"
+          cp "daily-pictures/$id/page.html" "pictures/$id/page.html"
+          npm run -s daily -- recent "$id" > "pictures/$id/recent.md"
+          cat "pictures/$id/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pictures
+          path: pictures
+          retention-days: 7
+
+  # Saves the pictures to the design-previews branch, where both can fetch
+  # them. A job of its own, so the one that may write runs none of the
+  # design's code. The branch is rewritten as a single commit each time
+  # and keeps the three newest designs, so it never grows.
+  save:
+    needs: pictures
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: design-previews
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - uses: actions/download-artifact@v4
+        with:
+          name: pictures
+          path: /tmp/pictures
+      - name: Save to design-previews
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth=1 origin design-previews; then
+            git worktree add --detach /tmp/previews FETCH_HEAD
+            git -C /tmp/previews checkout --orphan fresh
+          else
+            git worktree add --orphan -b fresh /tmp/previews
+          fi
+          id="${DESIGN_BRANCH#design/}"
+          case "$id" in */*|.*|"") echo "Unexpected branch name"; exit 1;; esac
+          rm -rf "/tmp/previews/${id:?}"
+          cp -r "/tmp/pictures/$id" "/tmp/previews/$id"
+          cd /tmp/previews
+          ls -d [0-9]*/ trial-*/ 2>/dev/null | sort -r | grep -vx "$id/" | tail -n +3 | xargs -r rm -rf
+          git add -A
+          git commit -q -m "pictures: $id at ${GITHUB_SHA::7}"
+          git push --force origin fresh:design-previews

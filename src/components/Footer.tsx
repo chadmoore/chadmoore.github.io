@@ -14,8 +14,7 @@
  */
 import Link from "next/link";
 import { content } from "@/lib/content";
-import type { Genome } from "@/lib/genome/genome";
-import { getSpecies } from "@/lib/genome/species";
+import { genomeName, type Genome } from "@/lib/genome/genome";
 
 interface Props {
   /** This build's genome; shown as a small "generation" stamp. */
@@ -32,7 +31,7 @@ export default function Footer({ genome }: Props) {
           {genome && (
             <p className="font-mono text-xs" title={`Seed: ${genome.seed}`}>
               <Link href="/archive" className="hover:text-accent transition-colors">
-                Generation {genome.generation} &middot; {getSpecies(genome.species).name} &middot; genome {genome.id}
+                Generation {genome.generation} &middot; {genomeName(genome)} &middot; genome {genome.id}
               </Link>
             </p>
           )}

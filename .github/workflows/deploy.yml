@@ -52,7 +52,10 @@ jobs:
           DESIGN_ARCHIVE_DIR: ${{ github.workspace }}/.design-archive
         run: |
           rm -rf src/app/api
-          STATIC_EXPORT=1 npm run build
+          export STATIC_EXPORT=1
+          # If a day's own design (src/daily) won't build, that day runs a
+          # style from the rotation instead of going without an update.
+          npm run build || (rm -rf .next out && DAILY_OFF=1 npm run build)
 
       # Freeze today's homepage into the archive, then copy the whole archive
       # into out/archive so it ships with the site (scripts/archive-design.ts).

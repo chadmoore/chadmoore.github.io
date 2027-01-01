@@ -13,8 +13,8 @@
  *
  * Pure functions only; reading the manifest from disk is archiveManifest.ts.
  */
-import type { Genome } from "./genome";
-import { getSpecies, type DisplayFont, type Scheme, type SpeciesId } from "./species";
+import { genomeName, type Genome } from "./genome";
+import { type DisplayFont, type Scheme, type SpeciesId } from "./species";
 
 export interface ArchiveEntry {
   /** UTC day the look was live, YYYY-MM-DD. */
@@ -22,7 +22,8 @@ export interface ArchiveEntry {
   /** File name (without .html) under /archive. */
   folder: string;
   generation: number;
-  species: SpeciesId;
+  /** "daily" for a day with a design of its own. */
+  species: SpeciesId | "daily";
   /** Kept by name, since a species may later be deleted from the code. */
   speciesName: string;
   id: string;
@@ -50,8 +51,8 @@ export function entryFromGenome(genome: Genome, day: string, options: EntryOptio
     day,
     folder: day,
     generation: genome.generation,
-    species: genome.species,
-    speciesName: getSpecies(genome.species).name,
+    species: genome.daily ? "daily" : genome.species,
+    speciesName: genomeName(genome),
     id: genome.id,
     seed: genome.seed,
     scheme: genome.scheme,

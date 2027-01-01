@@ -24,6 +24,7 @@ import { dayOf, getSiteGenome, siteBuildDate } from "@/lib/genome/siteGenome";
 import { genomeCssVars } from "@/lib/genome/genome";
 import { entryFromGenome } from "@/lib/genome/archive";
 import { genomeMetaContent, GENOME_META_NAME } from "@/lib/genome/freeze";
+import { activeDaily } from "@/lib/daily/read";
 
 /* Load Geist typeface family — Vercel's open-source font.
  * Using next/font guarantees self-hosting, font-display: swap,
@@ -102,6 +103,8 @@ export default function RootLayout({
   // One genome per build: palette, radius and display face for every page.
   const buildDate = siteBuildDate();
   const genome = getSiteGenome(buildDate);
+  // The day's own shell styling, when it has a design of its own (src/daily/).
+  const dailyCss = genome.daily ? activeDaily(dayOf(buildDate))?.css : undefined;
 
   return (
     <html
@@ -111,7 +114,8 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${fraunces.variable} ${instrumentSerif.variable} ${unbounded.variable}`}
       style={genomeCssVars(genome) as React.CSSProperties}
       data-generation={genome.generation}
-      data-species={genome.species}
+      data-species={genome.daily ? "daily" : genome.species}
+      data-daily={genome.daily?.id}
       data-scheme={genome.scheme}
     >
       {/*
@@ -125,6 +129,7 @@ export default function RootLayout({
         {/* Genome stamp: scripts/archive-design.ts reads this back to file
            the day's look in the design archive (/archive). */}
         <meta name={GENOME_META_NAME} content={genomeMetaContent(entryFromGenome(genome, dayOf(buildDate)))} />
+        {dailyCss && <style data-daily-css dangerouslySetInnerHTML={{ __html: dailyCss }} />}
         {/* Preload avatar so it's cached before the About page renders */}
         <link rel="preload" href="/avatar.png" as="image" />
         {/* Structured data — helps search engines understand who this is */}

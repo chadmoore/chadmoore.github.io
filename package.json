@@ -13,6 +13,7 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
+    "daily": "tsx scripts/daily.ts",
     "tag-skills": "tsx scripts/tag-skills.ts",
     "generate:pdf": "tsx scripts/generate-cv-pdf.ts"
   },
