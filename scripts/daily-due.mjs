@@ -68,7 +68,9 @@ export function silence({ day, hour, published }) {
 function readTurns(repo) {
   // Git calls a shallow fetch that matches no branch an error, so look first.
   if (!git(repo, ["ls-remote", "origin", "refs/heads/design/*"]).trim()) return {};
-  git(repo, ["fetch", "-q", "--depth=1", "--prune", "origin", "+refs/heads/design/*:refs/remotes/origin/design/*"]);
+  // Only a shallow clone may be fetched into shallowly: it would cut a full one's history short.
+  const depth = git(repo, ["rev-parse", "--is-shallow-repository"]).trim() === "true" ? ["--depth=1"] : [];
+  git(repo, ["fetch", "-q", ...depth, "--prune", "origin", "+refs/heads/design/*:refs/remotes/origin/design/*"]);
   const branches = git(repo, ["for-each-ref", "--format=%(refname:lstrip=4)", "refs/remotes/origin/design/"]).split("\n");
   return Object.fromEntries(
     branches.filter((d) => DAY.test(d)).map((d) => {

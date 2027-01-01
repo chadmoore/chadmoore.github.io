@@ -73,6 +73,13 @@ it("offers a design left lying, but not one closed on purpose or long ago", () =
   expect(due(AFTERNOON)).toBe(`FIRST PASS DUE ${NEXT}`);
 });
 
+it("leaves the history of a full clone whole", () => {
+  branch(NEXT, "claude-finish");
+  git(run, "fetch", "-q", "--unshallow", "origin");
+  expect(due(EVENING)).toBe(`FINISH DUE ${NEXT}`);
+  expect(git(run, "rev-parse", "--is-shallow-repository").trim()).toBe("false");
+});
+
 it("says once when no design has come for three days", () => {
   mkdirSync(join(run, "src/daily/2027-01-01"), { recursive: true });
   expect(due(AFTERNOON)).toBe(`FIRST PASS DUE ${NEXT}\nNO NEW DESIGN FOR 3 DAYS`);

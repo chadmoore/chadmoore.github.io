@@ -283,7 +283,7 @@ Use a folder of its own, never the clone you work in, because the sync
 switches branches there.
 
 ```powershell
-git clone --branch daily-handoff https://github.com/chadmoore/chadmoore.github.io.git "$HOME\chadmoore-daily"  # drop --branch once this is merged
+git clone https://github.com/chadmoore/chadmoore.github.io.git "$HOME\chadmoore-daily"
 cd "$HOME\chadmoore-daily"
 npm ci
 node scripts/daily-sync.mjs --install
@@ -291,7 +291,8 @@ node scripts/daily-sync.mjs --install
 
 The last line copies the sync to `%LOCALAPPDATA%\daily-design`, outside the
 folder Astra can write to, and adds a Windows scheduled task, "Daily design
-sync", that runs it every 10 minutes from 5:30 to 8:45 PM. Run
+sync", that runs it every 10 minutes from 5:30 to 8:45 PM. It runs hidden and
+never opens a window or takes the focus. Run
 `schtasks /run /tn "Daily design sync"` to run it now and
 `schtasks /delete /tn "Daily design sync"` to remove it.
 The copy doesn't update itself: after a change to `scripts/daily-sync.mjs`, run

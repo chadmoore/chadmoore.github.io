@@ -204,6 +204,13 @@ export function runSync(repo) {
   return status;
 }
 
+/**
+ * Starts sync.cmd beside it with window style 0, hidden, so no console
+ * ever opens or takes the focus from what Chad is doing. JScript and not
+ * VBScript, which new Windows versions switch off from 2027.
+ */
+const HIDDEN_START = `new ActiveXObject("WScript.Shell").Run('"' + WScript.ScriptFullName.replace(/[^\\\\]+$/, "sync.cmd") + '"', 0, true);\r\n`;
+
 /** Copies this file out of the workspace and adds the Windows scheduled task for the copy. */
 function install(repo) {
   if (process.platform !== "win32") throw new Error("--install is for Windows. Elsewhere, run this file on a timer.");
@@ -214,8 +221,11 @@ function install(repo) {
   // schtasks limits what it runs to 262 characters, so the paths live in a small .cmd file.
   const run = join(home, "sync.cmd");
   writeFileSync(run, `@"${process.execPath}" "${copy}" "${repo}"\r\n`);
-  execFileSync("schtasks", ["/create", "/f", "/tn", TASK_NAME, "/tr", `"${run}"`, "/sc", "minute", "/mo", "10", "/st", "17:30", "/et", "20:45", "/it"], { stdio: "inherit" });
-  console.log(`Installed to ${home}. It runs every 10 minutes from 5:30 to 8:45 PM while you are signed in.`);
+  const start = join(home, "sync-hidden.js");
+  writeFileSync(start, HIDDEN_START);
+  const task = `wscript.exe //B //Nologo //E:JScript "${start}"`;
+  execFileSync("schtasks", ["/create", "/f", "/tn", TASK_NAME, "/tr", task, "/sc", "minute", "/mo", "10", "/st", "17:30", "/et", "20:45", "/it"], { stdio: "inherit" });
+  console.log(`Installed to ${home}. It runs every 10 minutes from 5:30 to 8:45 PM while you are signed in, without opening a window.`);
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
