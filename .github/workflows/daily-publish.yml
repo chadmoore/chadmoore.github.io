@@ -50,7 +50,13 @@ jobs:
           npx tsx scripts/daily-publish.ts | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Push to main
         if: steps.publish.outputs.published != ''
-        run: git pull --rebase -q origin main && git push origin HEAD:main
+        env:
+          PUBLISHED: ${{ steps.publish.outputs.published }}
+        run: |
+          git pull --rebase -q origin main
+          git push origin HEAD:main
+          # Their files are on main now, so their branches are done.
+          for id in $PUBLISHED; do git push origin --delete "design/$id" || true; done
       # A push made with this token starts no other workflow. That suits
       # tomorrow's design, which the nightly build picks up. Today's needs
       # a deploy now.
