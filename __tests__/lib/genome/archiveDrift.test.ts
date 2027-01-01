@@ -54,8 +54,13 @@ describe("bootArchiveDrift", () => {
     expect(start.mock.calls[0][1].weight).toBe(1);
   });
 
-  it("keeps archived days of still styles still, even if their page has a canvas", () => {
+  it("keeps the lines on days archived before each style had its own artwork", () => {
     page(entry, "<canvas></canvas>");
+    expect(bootArchiveDrift(document)).toBe(1);
+  });
+
+  it("draws no lines on later days of styles without them, even if their page has a canvas", () => {
+    page({ ...entry, day: "2027-01-10", folder: "2027-01-10" }, "<canvas></canvas>");
     expect(bootArchiveDrift(document)).toBe(0);
     expect(start).toHaveBeenCalledTimes(1);
     expect(start.mock.calls[0][0]).toBeNull();
@@ -65,6 +70,8 @@ describe("bootArchiveDrift", () => {
     page(entry, "<canvas></canvas>");
     expect(bootArchiveDrift(document, "?still")).toBe(0);
     expect(start).not.toHaveBeenCalled();
+    expect(document.documentElement.hasAttribute("data-still")).toBe(true);
+    document.documentElement.removeAttribute("data-still");
   });
 
   it("does nothing on a page without a genome stamp", () => {

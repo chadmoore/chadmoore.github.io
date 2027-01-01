@@ -11,7 +11,8 @@ import { siteConfig } from "@/lib/siteConfig";
 import { content } from "@/lib/content";
 import { formatPostDate } from "@/lib/dates";
 import PostSigil from "@/components/PostSigil";
-import { getCtas, HeroArt, type SpeciesHomeProps } from "./shared";
+import { SwissArt } from "@/components/art";
+import { getCtas, type SpeciesHomeProps } from "./shared";
 
 const number = (i: number) => String(i + 1).padStart(2, "0");
 
@@ -25,7 +26,7 @@ export default function SwissHome({ genome, posts }: SpeciesHomeProps) {
         </h1>
         <div className="md:col-span-12 h-3 bg-accent" />
         <div className="md:col-span-4 aspect-square relative overflow-hidden bg-surface">
-          <HeroArt genome={genome} className="absolute inset-0 text-accent" lines={30} />
+          <SwissArt seed={genome.seed} className="absolute inset-0" />
         </div>
         <div className="md:col-span-5 md:col-start-6 flex flex-col justify-between gap-8">
           <p className="text-2xl md:text-3xl font-medium leading-tight tracking-tight">{siteConfig.tagline}</p>

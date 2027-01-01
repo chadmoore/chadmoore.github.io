@@ -32,7 +32,7 @@ output: process.env.STATIC_EXPORT === "1" ? "export" : undefined
 
 The site's look is grown, not picked. Three layers, all in `src/lib/genome/`:
 
-- **Design species** (`species.ts`, `components/species/`): each generation is born into a whole-site style — Editorial, Bento, Terminal, Aurora, Poster, Swiss, Neo-brutal, Index, Split or Blueprint — with its own homepage composition, type families and page backdrop. Every species follows the visitor's light or dark setting, with a designed look for each (`light-dark()` tokens in `globals.css`).
+- **Design species** (`species.ts`, `components/species/`): each generation is born into a whole-site style — Editorial, Bento, Terminal, Aurora, Poster, Swiss, Neo-brutal, Index, Split or Blueprint — with its own homepage composition, type families, page backdrop and generated artwork (`components/art/`): Terminal's changing glyphs, Blueprint's self-drawing part, Swiss's turning shapes, Editorial's halftone plate, Bento's Truchet tiles, Poster's cut-paper shapes, Neo-brutal's hopping stickers, Index's live plot, Split's contour map, and Aurora's flow lines. Each artwork is seeded by the day's genome and moves in CSS (so frozen archive pages keep it), and none of them moves under reduced motion. Every species follows the visitor's light or dark setting, with a designed look for each (`light-dark()` tokens in `globals.css`).
 - **Rotation** (`rotation.ts`): from 2027-01-02 days are dealt in rounds. Each round shows every living species once in a seeded order, a species never returns within a bit over half a round (across round boundaries too), and a species new to the rotation goes first in its first round. A round's pool is fixed by what was living on its first day, so adding or retiring a species (by its `retired` date) never changes a day already shown. Days before the rotation keep the older weighted pick, so they rebuild exactly. Species retire a year after they were added.
 - **Build-time genome** (`genome.ts`, `siteGenome.ts`): every build seeds a PRNG from the day (New York time, so an evening push never shows tomorrow early) plus the newest post's slug, picks the species, then mutates hue, accent, chroma, radius and display face within the species' ranges. These land as CSS custom properties and `data-species` / `data-scheme` attributes on `<html>`; `globals.css` derives the OKLCH palette and the species' shell styling from them. The deploy workflow also runs daily, so each day is a new generation (shown in the footer). Set `GENOME_SEED` to pin a look, or `GENOME_DATE=YYYY-MM-DD` to build another day's generation.
 - **Post-driven art** (`topics.ts`, `art.ts`): each post gets a sigil grown from its slug and coloured by topic (AI → cyan, sci-fi → violet, gaming → magenta). Recent topics, weighted toward the newest, pull the site's hue toward their colour, so a run of posts on one beat visibly tints everything.
@@ -136,7 +136,7 @@ Content here...
 ```bash
 npm install
 npm run dev       # http://localhost:3000 (with admin panel + API routes)
-npm test          # 734 tests across 56 suites (and 6 per daily design)
+npm test          # 748 tests across 56 suites (and 6 per daily design)
 npm run build     # static export to ./out
 npm run lint:quality  # ESLint code-smell check (0 warnings allowed)
 ```
@@ -149,7 +149,7 @@ A monthly **species scout** keeps the design current: a Claude Duet scheduled ta
 
 ## Testing
 
-Jest + React Testing Library with 734 tests across 56 suites mirroring the `src/` structure. Mocking strategy: `fs` and `gray-matter` mocked in content tests, `child_process` mocked for git publish tests, `next/link`, `next/navigation`, and `@/lib/siteConfig` mocked in component tests. `siteConfig` is mocked via `jest.requireActual` so component behavior tests stay isolated from admin-panel content changes.
+Jest + React Testing Library with 748 tests across 56 suites mirroring the `src/` structure. Mocking strategy: `fs` and `gray-matter` mocked in content tests, `child_process` mocked for git publish tests, `next/link`, `next/navigation`, and `@/lib/siteConfig` mocked in component tests. `siteConfig` is mocked via `jest.requireActual` so component behavior tests stay isolated from admin-panel content changes.
 
 | Suite | Description |
 | --- | --- |

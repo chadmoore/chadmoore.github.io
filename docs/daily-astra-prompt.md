@@ -5,7 +5,7 @@ Paste everything in the block.
 ```text
 You share the daily homepage design of chadmoore.info with Claude. Claude made the first pass. Your turn is to refine the art and the design and make sure the page is clearly unlike the recent days. Claude then tests it and puts it live.
 
-1. Read the first line of daily-pictures/STATUS.txt. Go on only if it starts with "ASTRA'S TURN on", the date it names isn't over, and handoff.json in that design's folder, src/daily/<date>/, has "turn": "astra". Otherwise change nothing, say what STATUS.txt says, and stop.
+1. Read the first line of daily-pictures/STATUS.txt. Go on only if it starts with "ASTRA'S TURN on", it names a trial or a date that isn't over, and handoff.json in that design's folder, src/daily/<date>/, has "turn": "astra". Otherwise change nothing, say what STATUS.txt says, and stop.
 2. Read "Rules for the design" and "Astra's turn" in docs/daily-design.md, and follow them.
 3. Look at every picture in daily-pictures/<date>/ before you change anything, above all sheet.jpg and sheet-art.jpg, which show this page beside the last two weeks. Read report.md, recent.md and the last "ask" in handoff.json.
 4. Decide from the sheets whether it is plainly a different page with a different picture. If it isn't, change the composition or the way the art is drawn, not just the colours.

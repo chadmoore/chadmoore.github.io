@@ -11,7 +11,8 @@ import { siteConfig } from "@/lib/siteConfig";
 import { content } from "@/lib/content";
 import { formatPostDate } from "@/lib/dates";
 import PostSigil from "@/components/PostSigil";
-import { getCtas, HeroArt, type SpeciesHomeProps } from "./shared";
+import { BlueprintArt } from "@/components/art";
+import { getCtas, type SpeciesHomeProps } from "./shared";
 
 const part = (i: number) => `A${i + 1}`;
 
@@ -66,7 +67,7 @@ export default function BlueprintHome({ genome, posts }: SpeciesHomeProps) {
       </section>
 
       <Drafted className="relative h-56 md:h-72 overflow-hidden">
-        <HeroArt genome={genome} className="absolute inset-0 text-accent" lines={40} />
+        <BlueprintArt seed={genome.seed} className="absolute inset-0" />
         <p className="absolute left-4 bottom-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">Main view</p>
       </Drafted>
 

@@ -3,14 +3,15 @@
  *
  * Everything sits in labelled rows: a narrow monospace label column and
  * a wide value column, split by hairline rules, like a datasheet or a
- * well-kept README. The art is a small plate in the name row.
+ * well-kept README. The art is a plotted figure in its own row.
  */
 import Link from "next/link";
 import { siteConfig } from "@/lib/siteConfig";
 import { content } from "@/lib/content";
 import { formatPostDate } from "@/lib/dates";
 import PostSigil from "@/components/PostSigil";
-import { getCtas, HeroArt, type SpeciesHomeProps } from "./shared";
+import { IndexArt } from "@/components/art";
+import { getCtas, type SpeciesHomeProps } from "./shared";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -26,17 +27,15 @@ export default function IndexHome({ genome, posts }: SpeciesHomeProps) {
     <div className="max-w-5xl mx-auto px-6 py-12 md:py-20">
       <div className="border-t-2 border-foreground">
         <Row label={content.home.greeting}>
-          <div className="flex items-start justify-between gap-6">
-            <h1 className="font-display text-[clamp(2.75rem,8vw,5.5rem)] font-semibold tracking-tight leading-[0.95]">
-              {siteConfig.name}
-            </h1>
-            <div className="relative w-20 h-20 md:w-28 md:h-28 shrink-0 border border-border overflow-hidden">
-              <HeroArt genome={genome} className="absolute inset-0 text-accent" lines={20} />
-            </div>
-          </div>
+          <h1 className="font-display text-[clamp(2.75rem,8vw,5.5rem)] font-semibold tracking-tight leading-[0.95]">
+            {siteConfig.name}
+          </h1>
         </Row>
         <Row label="Role">
           <p className="text-xl md:text-2xl leading-snug">{siteConfig.tagline}</p>
+        </Row>
+        <Row label="Plot">
+          <IndexArt seed={genome.seed} className="block w-full h-36 md:h-44" />
         </Row>
         <Row label="Links">
           <nav className="flex flex-wrap gap-x-8 gap-y-2">

@@ -122,3 +122,18 @@ it("says so when GitHub can't be reached, and doesn't hang", () => {
   git(pc, "remote", "set-url", "origin", join(root, "nowhere"));
   expect(sync()).toContain("SYNC FAILED");
 });
+
+it("keeps the newest pictures and drops the ones no longer offered", () => {
+  git(claude, "checkout", "-q", "--orphan", "design-previews");
+  git(claude, "rm", "-rqf", ".");
+  mkdirSync(join(claude, ID), { recursive: true });
+  writeFileSync(join(claude, ID, "sheet.jpg"), Buffer.from([0xff, 0xd8, 0x00, 0x0a]));
+  writeFileSync(join(claude, ID, "odd name.exe"), "x");
+  commit(claude, "pictures");
+  git(claude, "push", "-q", "origin", "design-previews");
+  mkdirSync(join(pc, "daily-pictures/2026-12-30"), { recursive: true });
+  sync();
+  expect([...readFileSync(join(pc, "daily-pictures", ID, "sheet.jpg"))]).toEqual([0xff, 0xd8, 0x00, 0x0a]);
+  expect(existsSync(join(pc, "daily-pictures", ID, "odd name.exe"))).toBe(false);
+  expect(existsSync(join(pc, "daily-pictures/2026-12-30"))).toBe(false);
+});

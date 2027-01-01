@@ -10,7 +10,8 @@ import { siteConfig } from "@/lib/siteConfig";
 import { content } from "@/lib/content";
 import { formatPostDate } from "@/lib/dates";
 import PostSigil from "@/components/PostSigil";
-import { featureIcons, getCtas, HeroArt, type SpeciesHomeProps } from "./shared";
+import { BrutalArt } from "@/components/art";
+import { featureIcons, getCtas, type SpeciesHomeProps } from "./shared";
 
 const slab = "border-[3px] border-foreground rounded-lg shadow-[6px_6px_0_0_var(--color-foreground)]";
 const press = "transition-[transform,box-shadow] hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[3px_3px_0_0_var(--color-foreground)]";
@@ -30,7 +31,7 @@ export default function BrutalHome({ genome, posts }: SpeciesHomeProps) {
         </div>
         <div className="flex flex-col gap-6">
           <div className={`${slab} bg-surface relative overflow-hidden min-h-[12rem] flex-1`}>
-            <HeroArt genome={genome} className="absolute inset-0 text-accent" lines={32} />
+            <BrutalArt seed={genome.seed} className="absolute inset-0 p-3" />
           </div>
           <nav className="grid gap-4">
             {getCtas().map((cta) => (
