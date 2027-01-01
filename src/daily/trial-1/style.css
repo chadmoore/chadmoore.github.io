@@ -1,0 +1,105 @@
+/* Line Map: signage white by day, a night map after dark. */
+:root[data-daily="trial-1"] {
+  --color-background: light-dark(oklch(0.988 0.003 250), oklch(0.19 0.028 262));
+  --color-surface: light-dark(oklch(0.96 0.006 250), oklch(0.235 0.032 262));
+  --color-border: light-dark(oklch(0.89 0.01 250), oklch(0.34 0.035 262));
+  --color-foreground: light-dark(oklch(0.22 0.03 262), oklch(0.96 0.008 250));
+  --color-muted: light-dark(oklch(0.46 0.025 262), oklch(0.76 0.02 255));
+  --line-1: light-dark(oklch(0.6 0.2 28), oklch(0.7 0.18 28));
+  --line-2: light-dark(oklch(0.62 0.12 180), oklch(0.77 0.12 180));
+  --line-3: light-dark(oklch(0.55 0.18 288), oklch(0.72 0.14 288));
+}
+
+[data-daily="trial-1"] header {
+  background: var(--color-background);
+  border-bottom: 4px solid var(--color-foreground);
+}
+
+[data-daily="trial-1"] .line-1 {
+  color: var(--line-1);
+}
+
+[data-daily="trial-1"] .line-2 {
+  color: var(--line-2);
+}
+
+[data-daily="trial-1"] .line-3 {
+  color: var(--line-3);
+}
+
+[data-daily="trial-1"] .map-planned {
+  stroke: var(--color-border);
+}
+
+[data-daily="trial-1"] .map-stop,
+[data-daily="trial-1"] .map-hub {
+  fill: var(--color-background);
+}
+
+[data-daily="trial-1"] .map-hub {
+  stroke: var(--color-foreground);
+}
+
+[data-daily="trial-1"] .map-label {
+  fill: var(--color-foreground);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* A train is a short light dash running inside its line. */
+[data-daily="trial-1"] .map-train {
+  stroke: var(--color-background);
+  stroke-dasharray: 34 966;
+  animation: daily-train 48s linear infinite;
+}
+
+[data-daily="trial-1"] .line-2 .map-train {
+  animation-duration: 41s;
+  animation-delay: -17s;
+}
+
+[data-daily="trial-1"] .line-3 .map-train {
+  animation-duration: 55s;
+  animation-delay: -30s;
+}
+
+@keyframes daily-train {
+  from {
+    stroke-dashoffset: 34;
+  }
+  to {
+    stroke-dashoffset: -966;
+  }
+}
+
+[data-daily="trial-1"] .strip-stop,
+[data-daily="trial-1"] .post-stop {
+  width: 22px;
+  height: 22px;
+  border: 5px solid currentColor;
+  border-radius: 999px;
+  background: var(--color-background);
+}
+
+[data-daily="trial-1"] .post-stop {
+  width: 16px;
+  height: 16px;
+  border-width: 4px;
+}
+
+[data-daily="trial-1"] .sign {
+  border: 2px solid var(--color-foreground);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+[data-daily="trial-1"] .sign-primary,
+[data-daily="trial-1"] .sign:hover {
+  background: var(--color-foreground);
+  color: var(--color-background);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-daily="trial-1"] .map-train {
+    animation: none;
+  }
+}
