@@ -10,7 +10,8 @@ import { siteConfig } from "@/lib/siteConfig";
 import { content } from "@/lib/content";
 import { getSpecies } from "@/lib/genome/species";
 import PostSigil from "@/components/PostSigil";
-import { getCtas, HeroArt, type SpeciesHomeProps } from "./shared";
+import { TerminalArt } from "@/components/art";
+import { getCtas, type SpeciesHomeProps } from "./shared";
 
 function Prompt({ children }: { children: React.ReactNode }) {
   return (
@@ -79,7 +80,7 @@ export default function TerminalHome({ genome, posts }: SpeciesHomeProps) {
           </div>
 
           <div className="relative border-t-2 md:border-t-0 md:border-l-2 border-border min-h-64">
-            <HeroArt genome={genome} className="absolute inset-0" lines={28} />
+            <TerminalArt seed={genome.seed} className="absolute inset-0" />
           </div>
         </div>
 

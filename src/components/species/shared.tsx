@@ -51,10 +51,10 @@ interface HeroArtProps {
   weight?: number;
 }
 
-/** The generated artwork: static flow field, plus the drifting lines if the style declares them. */
+/** Aurora's artwork: the flow field plus the drifting lines. No other style may use it. */
 export function HeroArt({ genome, className = "", lines, weight }: HeroArtProps) {
   return (
-    <div data-testid="hero-art" aria-hidden="true" className={`pointer-events-none ${className}`}>
+    <div data-testid="hero-art" data-art="flow" aria-hidden="true" className={`pointer-events-none ${className}`}>
       <GenerativeHero seed={genome.seed} lines={lines} weight={weight} className="absolute inset-0 w-full h-full" />
       <DriftLayer
         seed={genome.seed}
