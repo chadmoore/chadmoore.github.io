@@ -1,0 +1,14 @@
+{
+  "id": "2027-01-02",
+  "name": "Gatehouse",
+  "idea": "A building with one storey for each skill: a keyhole gate for identity, a terrace of bars for analytics, a browser window for a wall on top. It is the same place by day and at night.",
+  "layout": "Text beside a tall building, posts in its foundation",
+  "artwork": "Solid isometric building in three flat tones",
+  "motion": "One visitor climbs the stairs from the gate to the top door, the bars rise and sink a little, and a window lights up.",
+  "motifs": ["isometric building", "stairs", "keyhole gate", "bar terrace", "browser window wall", "arches", "small trees"],
+  "displayFont": "serif",
+  "hue": 65,
+  "accentHue": 32,
+  "chroma": 0.17,
+  "radiusRem": 0.3
+}
