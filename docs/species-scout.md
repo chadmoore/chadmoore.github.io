@@ -40,9 +40,11 @@ only if new species keep arriving. Your job this month is to add one.
      needed, add it in src/app/layout.tsx with preload: false and add
      its token to DISPLAY_FONTS and FONT_VARIABLES in genome.ts);
    - add src/components/species/<Name>Home.tsx composing the same
-     content as the other species (use getCtas, featureIcons and
-     HeroArt from ./shared; keep the exact labels the tests expect)
-     and register it in src/components/species/index.ts;
+     content as the other species (use getCtas and featureIcons from
+     ./shared; keep the exact labels the tests expect)
+     and register it in src/components/species/index.ts. Use its own
+     artwork from src/components/art/ (see the artwork rule under
+     Constraints), not HeroArt;
    - add any shell styling as a [data-species="<id>"] block in
      src/app/globals.css, honouring prefers-reduced-motion. Every style
      follows the visitor's light or dark setting and needs a designed
@@ -93,17 +95,21 @@ Constraints:
   his skill set. Mark such a label with `data-generation-label`: the
   homepage tests allow one short, text-only label and fail any other
   generation info outside the footer.
-- Motion is something a style earns, not a default. Chad likes the
-  drifting hero lines but found them "overused" when every style had
-  them. A new species stays still unless motion is part of its idea:
-  leave `motion` out of its SPECIES entry and HeroArt draws only the
-  static art. Set `motion: "lines"` only if drifting lines are what
-  the style is about (today that is Aurora alone). Motion that belongs
-  to one style, like Terminal's blinking caret or Aurora's slow colour
-  fields, goes in that style's own CSS or component: keep it small and
-  slow, never behind or across the text, and switch it off under
-  prefers-reduced-motion. Archived days follow their style's choice,
-  and the /archive thumbnails never move.
+- Every style brings its own generated artwork and never reuses another
+  style's. Chad found that one shared artwork (the drifting flow lines)
+  made every design look the same, moving or not. Give the new species
+  its own art component in src/components/art/, drawn by its own
+  algorithm from the genome seed (so it still changes with the day and
+  the posts), with a root element carrying `data-testid="hero-art"` and
+  a unique `data-art` name. Only Aurora may use the flow lines
+  (flowField, GenerativeHero, HeroArt, DriftLayer); a test fails any
+  other species that does.
+- Where it fits the style's idea (most styles), the artwork moves in
+  its own way: subtle but noticeable, looping without an end, done in
+  CSS inside the SVG so frozen archive pages keep it, never moving
+  across the text, and switched off under prefers-reduced-motion. A
+  still artwork needs a reason from the style's idea. Archived days
+  keep the artwork they had.
 - Change only this repository, and only through the new branch and its
   pull request. Never push to or merge into the default branch.
 - If tests or lint can't be made to pass, open the pull request as a
