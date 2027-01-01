@@ -190,9 +190,8 @@ Use a folder of its own, never the clone you work in, because the sync
 switches branches there.
 
 ```powershell
-git clone https://github.com/chadmoore/chadmoore.github.io.git "$HOME\chadmoore-daily"
+git clone --branch daily-handoff https://github.com/chadmoore/chadmoore.github.io.git "$HOME\chadmoore-daily"  # drop --branch once this is merged
 cd "$HOME\chadmoore-daily"
-git switch daily-handoff   # only until this is merged into main
 npm ci
 node scripts/daily-sync.mjs --install
 ```
