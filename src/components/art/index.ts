@@ -11,3 +11,4 @@ export { default as PosterArt } from "./PosterArt";
 export { default as BrutalArt } from "./BrutalArt";
 export { default as IndexArt } from "./IndexArt";
 export { default as SplitArt } from "./SplitArt";
+export { default as SketchbookArt, MarkerSwipe, SketchFrame, SketchRule, SketchStudy } from "./SketchbookArt";

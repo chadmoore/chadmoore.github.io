@@ -30,6 +30,7 @@ export const SPECIES_IDS = [
   "index",
   "split",
   "blueprint",
+  "sketchbook",
 ] as const;
 export type SpeciesId = (typeof SPECIES_IDS)[number];
 
@@ -186,6 +187,18 @@ export const SPECIES: readonly Species[] = [
     radius: [0],
     chroma: [0.1, 0.14],
     backdrop: "drafting",
+  },
+  {
+    id: "sketchbook",
+    name: "Sketchbook",
+    description: "The name in hand-drawn letters on a shelf of ink sketches that change each day",
+    // After the rotation's first round was dealt, so no day already planned changes.
+    added: "2027-01-03",
+    scheme: "auto",
+    fonts: ["grotesk", "serif"],
+    radius: [0.25, 0.5],
+    chroma: [0.16, 0.2],
+    backdrop: "none",
   },
 ];
 

@@ -82,7 +82,8 @@ Bento (tiles), Terminal (console window), Aurora (glass over glowing
 colour), Poster (giant type over full-bleed art), Swiss (International
 Style grid), Neo-brutal (thick outlines, hard shadows), Index (spec
 sheet of labelled rows), Split (fixed tinted panel beside scrolling
-content) and Blueprint (technical drawing on grid paper). A new species
+content), Blueprint (technical drawing on grid paper) and Sketchbook (drawn
+letters on a shelf of ink sketches). A new species
 must differ from all of them in composition, not only in colour.
 
 Constraints:

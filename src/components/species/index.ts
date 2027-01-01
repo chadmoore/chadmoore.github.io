@@ -16,6 +16,7 @@ import BrutalHome from "./BrutalHome";
 import IndexHome from "./IndexHome";
 import SplitHome from "./SplitHome";
 import BlueprintHome from "./BlueprintHome";
+import SketchbookHome from "./SketchbookHome";
 
 export const SPECIES_HOMES: Record<SpeciesId, ComponentType<SpeciesHomeProps>> = {
   editorial: EditorialHome,
@@ -28,4 +29,5 @@ export const SPECIES_HOMES: Record<SpeciesId, ComponentType<SpeciesHomeProps>> =
   index: IndexHome,
   split: SplitHome,
   blueprint: BlueprintHome,
+  sketchbook: SketchbookHome,
 };

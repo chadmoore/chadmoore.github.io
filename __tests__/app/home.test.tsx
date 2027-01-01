@@ -84,6 +84,7 @@ const ARTWORK: Record<SpeciesId, string> = {
   index: "plot",
   split: "contours",
   blueprint: "drawing",
+  sketchbook: "shelf",
 };
 
 describe("artworks", () => {
@@ -228,5 +229,27 @@ describe("Bento species skills row", () => {
     expect(row.querySelectorAll("article")).toHaveLength(typedContent.home.featureCards.length);
     expect(row.className).toContain("md:col-span-4");
     expect(row.className).toContain(`md:grid-cols-${typedContent.home.featureCards.length}`);
+  });
+});
+
+describe("Sketchbook species", () => {
+  beforeEach(() => {
+    mockSpecies = "sketchbook";
+  });
+
+  it("keeps the name as real heading text beside the drawn letters", () => {
+    render(<Home />);
+    expect(screen.getByRole("heading", { level: 1, name: siteConfig.name })).toBeInTheDocument();
+    expect(screen.getByTestId("hero-art")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("draws a wide shelf and a tall one for phones", () => {
+    render(<Home />);
+    expect(screen.getByTestId("hero-art").querySelectorAll("svg")).toHaveLength(2);
+  });
+
+  it("gives every skill a study", () => {
+    const { container } = render(<Home />);
+    expect(container.querySelectorAll("article [data-art='study'] svg")).toHaveLength(typedContent.home.featureCards.length);
   });
 });

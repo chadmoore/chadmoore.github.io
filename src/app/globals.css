@@ -286,6 +286,23 @@
   border-color: var(--color-foreground);
 }
 
+/* Sketchbook — white paper by day, black paper and a pale pen by night. */
+:root[data-species="sketchbook"] {
+  --color-background: light-dark(oklch(0.99 0.003 var(--h)), oklch(0.19 0.012 var(--h)));
+  --color-foreground: light-dark(oklch(0.25 0.03 var(--h)), oklch(0.95 0.008 var(--h)));
+  --color-surface: light-dark(oklch(0.965 0.006 var(--h)), oklch(0.23 0.014 var(--h)));
+  /* The drawing's colours: marker, its paler second coat, and lamplight (only at night). */
+  --sketch-wash: light-dark(oklch(0.7 var(--g-chroma) var(--ha)), oklch(0.77 calc(var(--g-chroma) * 0.85) var(--ha)));
+  --sketch-tint: light-dark(oklch(0.89 0.06 var(--ha)), oklch(0.42 0.075 var(--ha)));
+  --sketch-glow: light-dark(transparent, oklch(0.88 0.12 88 / 0.17));
+  --sketch-on-wash: oklch(0.2 0.03 var(--ha));
+}
+[data-species="sketchbook"] header {
+  background: var(--color-background);
+  backdrop-filter: none;
+  border-color: transparent;
+}
+
 /* ══ Artwork ════════════════════════════════════════════════════════
  * Each species draws its own picture (src/components/art/). Motion is
  * plain CSS so frozen archive pages keep it. It loops, stays slow, and
@@ -409,6 +426,57 @@
 @keyframes art-split-breathe {
   from { scale: 0.96; }
   to { scale: 1.04; }
+}
+
+/* Sketchbook: small acts on the shelf, held in steps like drawings swapped by hand. */
+.sketch-sway { animation: sketch-sway 6s step-end infinite; }
+.sketch-tail { animation: sketch-tail 7s step-end infinite; }
+.sketch-key { animation: sketch-sway 5s step-end infinite; }
+.sketch-steam { animation: sketch-steam 2.4s step-end infinite; }
+.sketch-blink { animation: sketch-blink 5.2s step-end infinite; }
+.sketch-bulb { animation: sketch-flash 2.6s step-end infinite; }
+.sketch-caret { animation: sketch-flash 1.2s step-end infinite; }
+.sketch-cells { animation: sketch-flash 7s step-end infinite; }
+.sketch-tick { animation: sketch-tick 60s steps(60, end) infinite; }
+.sketch-hop { animation: sketch-hop 2.2s step-end infinite; }
+[data-art] .sketch-sway,
+[data-art] .sketch-tick { transform-origin: 50% 100%; }
+[data-art] .sketch-tail { transform-origin: 50% 0; }
+[data-art] .sketch-key { transform-origin: 0 0; }
+@keyframes sketch-sway {
+  0%, 50% { transform: rotate(0deg); }
+  12%, 37% { transform: rotate(0.8deg); }
+  24% { transform: rotate(1.7deg); }
+  62%, 88% { transform: rotate(-0.8deg); }
+  74% { transform: rotate(-1.7deg); }
+}
+@keyframes sketch-tail {
+  0%, 48% { transform: rotate(0deg); }
+  56%, 74% { transform: rotate(5deg); }
+  62% { transform: rotate(9deg); }
+  82% { transform: rotate(-4deg); }
+  90% { transform: rotate(0deg); }
+}
+@keyframes sketch-steam {
+  0% { transform: none; opacity: 0.9; }
+  33% { transform: translateY(-4px) scaleX(-1); opacity: 0.7; }
+  66% { transform: translateY(-8px); opacity: 0.4; }
+}
+@keyframes sketch-blink {
+  0%, 62%, 69%, 94%, 100% { transform: scaleY(1); }
+  59%, 66%, 91% { transform: scaleY(0.12); }
+}
+@keyframes sketch-flash {
+  0% { opacity: 1; }
+  55% { opacity: 0; }
+}
+@keyframes sketch-tick {
+  to { transform: rotate(360deg); }
+}
+@keyframes sketch-hop {
+  0%, 70% { transform: none; }
+  40%, 60% { transform: translateY(-5px); }
+  50% { transform: translateY(-8px); }
 }
 
 /* Stopped: reduced motion, or archive thumbnails (?still marks <html> via the archive's script). */

@@ -85,4 +85,10 @@ describe("history stays put", () => {
     expect(upcoming(noon(ROTATION_START), 40, added)).toEqual(before.slice(0, 40));
     expect(upcoming(noon(ROTATION_START), 40, retired)).toEqual(before.slice(0, 40));
   });
+
+  it("leaves the first round as it was dealt when Sketchbook joins in the second", () => {
+    const [first, second] = roundsThrough(noon("2027-01-20"));
+    expect(first.order).not.toContain("sketchbook");
+    expect(second.order[0]).toBe("sketchbook");
+  });
 });
