@@ -1,0 +1,103 @@
+{
+  "id": "2027-01-02",
+  "commit": "1e067eaf334cd65a59019a96310f33398a0c6634",
+  "pageBytes": 239703,
+  "pageLimit": 327680,
+  "motion": 0.0041102325217255145,
+  "motionWhenReduced": 0,
+  "phoneOverflow": 0,
+  "lowContrast": [],
+  "hasArt": true,
+  "outsideRequests": [],
+  "errors": [],
+  "pages": [
+    {
+      "label": "2026-12-23 Editorial",
+      "alike": 0.223
+    },
+    {
+      "label": "2026-12-28 Editorial",
+      "alike": 0.141
+    },
+    {
+      "label": "2026-12-26 Editorial",
+      "alike": 0.141
+    },
+    {
+      "label": "2026-12-24 Aurora",
+      "alike": 0.05
+    },
+    {
+      "label": "2026-12-21 Poster",
+      "alike": 0.016
+    },
+    {
+      "label": "2026-12-29 Aurora",
+      "alike": 0.007
+    },
+    {
+      "label": "2026-12-31 Aurora",
+      "alike": 0.006
+    },
+    {
+      "label": "2027-01-01 Bento",
+      "alike": 0
+    },
+    {
+      "label": "2026-12-30 Bento",
+      "alike": 0
+    },
+    {
+      "label": "2026-12-27 Bento",
+      "alike": 0
+    },
+    {
+      "label": "2026-12-25 Bento",
+      "alike": 0
+    },
+    {
+      "label": "2026-12-22 Terminal",
+      "alike": 0
+    }
+  ],
+  "arts": [
+    {
+      "label": "2027-01-01 Bento",
+      "alike": 0.095
+    },
+    {
+      "label": "2026-12-25 Bento",
+      "alike": 0.055
+    },
+    {
+      "label": "2026-12-27 Bento",
+      "alike": 0.054
+    },
+    {
+      "label": "2026-12-31 Aurora",
+      "alike": 0
+    },
+    {
+      "label": "2026-12-30 Bento",
+      "alike": 0
+    },
+    {
+      "label": "2026-12-29 Aurora",
+      "alike": 0
+    },
+    {
+      "label": "2026-12-24 Aurora",
+      "alike": 0
+    },
+    {
+      "label": "2026-12-22 Terminal",
+      "alike": 0
+    },
+    {
+      "label": "2026-12-21 Poster",
+      "alike": 0
+    }
+  ],
+  "problems": [],
+  "notes": []
+}

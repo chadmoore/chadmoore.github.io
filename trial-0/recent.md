@@ -1,0 +1,1 @@
+- No daily designs in the last two weeks yet.
