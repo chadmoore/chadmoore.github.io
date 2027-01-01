@@ -12,6 +12,7 @@ import DriftLayer from "@/components/DriftLayer";
 import { siteConfig, cvSlug, cvDisplayLabel } from "@/lib/siteConfig";
 import type { BlogPost } from "@/lib/blog";
 import type { Genome } from "@/lib/genome/genome";
+import { getSpecies } from "@/lib/genome/species";
 
 export interface SpeciesHomeProps {
   genome: Genome;
@@ -50,12 +51,18 @@ interface HeroArtProps {
   weight?: number;
 }
 
-/** The generated artwork: static flow field plus the live drift trace. */
+/** The generated artwork: static flow field, plus the drifting lines if the style declares them. */
 export function HeroArt({ genome, className = "", lines, weight }: HeroArtProps) {
   return (
     <div data-testid="hero-art" aria-hidden="true" className={`pointer-events-none ${className}`}>
       <GenerativeHero seed={genome.seed} lines={lines} weight={weight} className="absolute inset-0 w-full h-full" />
-      <DriftLayer seed={genome.seed} accentHue={genome.accentHue} chroma={genome.chroma} weight={weight} />
+      <DriftLayer
+        seed={genome.seed}
+        accentHue={genome.accentHue}
+        chroma={genome.chroma}
+        weight={weight}
+        lines={getSpecies(genome.species).motion === "lines"}
+      />
     </div>
   );
 }

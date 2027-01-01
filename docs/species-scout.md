@@ -70,6 +70,17 @@ Constraints:
   his skill set. Mark such a label with `data-generation-label`: the
   homepage tests allow one short, text-only label and fail any other
   generation info outside the footer.
+- Motion is something a style earns, not a default. Chad likes the
+  drifting hero lines but found them "overused" when every style had
+  them. A new species stays still unless motion is part of its idea:
+  leave `motion` out of its SPECIES entry and HeroArt draws only the
+  static art. Set `motion: "lines"` only if drifting lines are what
+  the style is about (today that is Aurora alone). Motion that belongs
+  to one style, like Terminal's blinking caret or Aurora's slow colour
+  fields, goes in that style's own CSS or component: keep it small and
+  slow, never behind or across the text, and switch it off under
+  prefers-reduced-motion. Archived days follow their style's choice,
+  and the /archive thumbnails never move.
 - Change only this repository, and only through the new branch and its
   pull request. Never push to or merge into the default branch.
 - If tests or lint can't be made to pass, open the pull request as a

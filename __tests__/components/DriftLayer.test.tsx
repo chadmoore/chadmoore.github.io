@@ -34,6 +34,13 @@ describe("DriftLayer", () => {
     expect(container.querySelector("canvas")).toHaveAttribute("aria-hidden", "true");
   });
 
+  it("draws no lines when the style is still, but keeps the time-of-day colour", () => {
+    mockReducedMotion(false);
+    const { container } = render(<DriftLayer seed="abc" accentHue={200} chroma={0.15} lines={false} />);
+    expect(container.querySelector("canvas")).toBeNull();
+    expect(document.documentElement.style.getPropertyValue("--drift")).not.toBe("");
+  });
+
   it("does not animate when the visitor prefers reduced motion", () => {
     mockReducedMotion(true);
     const raf = jest.spyOn(window, "requestAnimationFrame");

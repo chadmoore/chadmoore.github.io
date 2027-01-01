@@ -25,6 +25,14 @@ export type DisplayFont = (typeof DISPLAY_FONTS)[number];
 
 export type Scheme = "auto" | "light" | "dark";
 export type Backdrop = "grain" | "mesh" | "grid" | "aurora" | "none";
+/**
+ * Ambient motion a species opts into. "lines" draws the slow drifting
+ * lines over the hero art (src/lib/genome/driftAnimation.ts). Leave
+ * `motion` out and the style stays still: nothing inherits the lines.
+ * Motion native to one style (a caret, a slow colour field) lives in that
+ * style's own CSS or component instead.
+ */
+export type SpeciesMotion = "lines";
 
 export interface Species {
   id: SpeciesId;
@@ -38,6 +46,8 @@ export interface Species {
   radius: readonly number[];
   chroma: readonly [number, number];
   backdrop: Backdrop;
+  /** Only styles whose idea is motion declare it; see SpeciesMotion. */
+  motion?: SpeciesMotion;
 }
 
 /** Date the first five species joined the pool. */
@@ -87,6 +97,8 @@ export const SPECIES: readonly Species[] = [
     radius: [1, 1.25, 1.5],
     chroma: [0.15, 0.2],
     backdrop: "aurora",
+    // Drifting light is the idea of this style, so it alone keeps the lines.
+    motion: "lines",
   },
   {
     id: "poster",

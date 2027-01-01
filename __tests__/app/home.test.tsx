@@ -56,7 +56,7 @@ import type { ContentData } from "../../src/lib/contentData";
 
 const typedContent = content as unknown as ContentData;
 
-import { SPECIES_IDS, type SpeciesId } from "@/lib/genome/species";
+import { getSpecies, SPECIES_IDS, type SpeciesId } from "@/lib/genome/species";
 import { buildGenome } from "@/lib/genome/genome";
 
 // Pin the genome to one species at a time so every composition is tested.
@@ -121,9 +121,14 @@ describe.each(SPECIES_IDS)("Homepage (%s species)", (species) => {
 
   it("renders the generative hero backdrop", () => {
     render(<Home />);
-    const art = screen.getByTestId("hero-art");
-    expect(art.querySelector("svg")).not.toBeNull();
-    expect(art.querySelector("canvas")).not.toBeNull();
+    expect(screen.getByTestId("hero-art").querySelector("svg")).not.toBeNull();
+  });
+
+  it("draws the moving lines only if the style declares them", () => {
+    render(<Home />);
+    const canvas = screen.getByTestId("hero-art").querySelector("canvas");
+    if (getSpecies(species).motion === "lines") expect(canvas).not.toBeNull();
+    else expect(canvas).toBeNull();
   });
 
   it("renders the same name once, as the page heading", () => {

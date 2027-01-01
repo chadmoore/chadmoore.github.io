@@ -71,3 +71,16 @@ describe("pickSpecies", () => {
     expect([...seen].sort()).toEqual([...SPECIES_IDS].sort());
   });
 });
+
+describe("species motion", () => {
+  it("gives the moving lines only to Aurora, whose idea is drifting light", () => {
+    expect(SPECIES.filter((s) => s.motion === "lines").map((s) => s.id)).toEqual(["aurora"]);
+  });
+
+  it("leaves a style still unless it declares motion", () => {
+    const { motion, ...rest } = getSpecies("aurora");
+    expect(motion).toBe("lines");
+    expect((rest as { motion?: string }).motion).toBeUndefined();
+    expect(SPECIES.filter((s) => s.id !== "aurora").every((s) => s.motion === undefined)).toBe(true);
+  });
+});

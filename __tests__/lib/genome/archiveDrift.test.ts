@@ -2,7 +2,7 @@
  * Tests for src/lib/genome/archiveDrift.ts — starting the live drift on
  * an archived page, which has no React.
  */
-import { bootArchiveDrift, fallbackWeight } from "@/lib/genome/archiveDrift";
+import { bootArchiveDrift } from "@/lib/genome/archiveDrift";
 import { startDrift } from "@/lib/genome/driftAnimation";
 import { genomeMetaContent, GENOME_META_NAME } from "@/lib/genome/freeze";
 import type { ArchiveEntry } from "@/lib/genome/archive";
@@ -26,6 +26,8 @@ const entry: ArchiveEntry = {
   displayFont: "unbounded",
 };
 
+const aurora: ArchiveEntry = { ...entry, species: "aurora", speciesName: "Aurora" };
+
 function page(e: ArchiveEntry | null, canvases: string) {
   document.head.innerHTML = e ? `<meta name="${GENOME_META_NAME}">` : "";
   if (e) document.head.querySelector("meta")!.setAttribute("content", genomeMetaContent(e));
@@ -36,23 +38,27 @@ beforeEach(() => start.mockClear());
 
 describe("bootArchiveDrift", () => {
   it("starts the drift on each hero canvas with the day's genome", () => {
-    page(entry, '<canvas data-drift-weight="2.5"></canvas>');
+    page(aurora, '<canvas data-drift-weight="1.5"></canvas>');
     expect(bootArchiveDrift(document)).toBe(1);
     expect(start).toHaveBeenCalledWith(document.querySelector('[data-testid="hero-art"] canvas'), {
-      seed: entry.seed,
-      accentHue: entry.accentHue,
-      chroma: entry.chroma,
-      weight: 2.5,
+      seed: aurora.seed,
+      accentHue: aurora.accentHue,
+      chroma: aurora.chroma,
+      weight: 1.5,
     });
   });
 
-  it("falls back to the style's weight on pages archived before the weight was stamped", () => {
+  it("falls back to weight 1 on pages archived before the weight was stamped", () => {
+    page(aurora, "<canvas></canvas>");
+    bootArchiveDrift(document);
+    expect(start.mock.calls[0][1].weight).toBe(1);
+  });
+
+  it("keeps archived days of still styles still, even if their page has a canvas", () => {
     page(entry, "<canvas></canvas>");
-    bootArchiveDrift(document);
-    expect(start.mock.calls[0][1].weight).toBe(2.5);
-    page({ ...entry, species: "aurora" }, "<canvas></canvas>");
-    bootArchiveDrift(document);
-    expect(start.mock.calls[1][1].weight).toBe(1);
+    expect(bootArchiveDrift(document)).toBe(0);
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(start.mock.calls[0][0]).toBeNull();
   });
 
   it("stays still inside archive thumbnails (?still)", () => {
@@ -68,9 +74,3 @@ describe("bootArchiveDrift", () => {
   });
 });
 
-describe("fallbackWeight", () => {
-  it("matches the heavier lines Poster draws", () => {
-    expect(fallbackWeight("poster")).toBe(2.5);
-    expect(fallbackWeight("terminal")).toBe(1);
-  });
-});

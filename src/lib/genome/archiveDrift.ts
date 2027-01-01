@@ -4,18 +4,13 @@
  *
  * scripts/archive-design.ts bundles src/lib/genome/archiveDriftEntry.ts
  * (which calls bootArchiveDrift) into /archive/_media/drift.js and adds
- * that one script to each archived day, so past designs move just like
- * they did live, with today's tuning.
+ * that one script to each archived day. Days whose style declares motion
+ * "lines" move with today's tuning; every other day stays still.
  */
 import { startDrift } from "./driftAnimation";
 import { GENOME_META_NAME } from "./freeze";
+import { getSpecies, type SpeciesId } from "./species";
 import type { ArchiveEntry } from "./archive";
-
-/** Line weight for pages archived before canvases carried data-drift-weight. */
-export function fallbackWeight(species: string): number {
-  // PosterHome draws its hero art at weight 2.5; every other style at 1.
-  return species === "poster" ? 2.5 : 1;
-}
 
 function readEntry(doc: Document): ArchiveEntry | null {
   const content = doc.querySelector(`meta[name="${GENOME_META_NAME}"]`)?.getAttribute("content");
@@ -36,10 +31,15 @@ export function bootArchiveDrift(doc: Document, search = ""): number {
   if (new URLSearchParams(search).has("still")) return 0;
   const entry = readEntry(doc);
   if (!entry) return 0;
+  const genome = { seed: entry.seed, accentHue: entry.accentHue, chroma: entry.chroma };
+  // Days of still styles keep only the colour drift, even if their page has a canvas.
+  if (getSpecies(entry.species as SpeciesId).motion !== "lines") {
+    startDrift(null, genome);
+    return 0;
+  }
   const canvases = Array.from(doc.querySelectorAll<HTMLCanvasElement>('[data-testid="hero-art"] canvas'));
   for (const canvas of canvases) {
-    const weight = Number(canvas.dataset.driftWeight) || fallbackWeight(entry.species);
-    startDrift(canvas, { seed: entry.seed, accentHue: entry.accentHue, chroma: entry.chroma, weight });
+    startDrift(canvas, { ...genome, weight: Number(canvas.dataset.driftWeight) || 1 });
   }
   return canvases.length;
 }
