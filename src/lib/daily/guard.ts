@@ -118,7 +118,9 @@ function cssBlocks(css: string): CssBlock[] {
       start = i + 1;
     }
   }
-  if (depth !== 0 || css.slice(start).trim()) blocks.push({ head: css.slice(start).trim() || "(unclosed block)", body: "" });
+  const rest = css.slice(start).trim();
+  if (depth !== 0) blocks.push({ head: "(a block that is never closed)", body: "" });
+  else if (rest) blocks.push({ head: rest, body: "" });
   return blocks;
 }
 

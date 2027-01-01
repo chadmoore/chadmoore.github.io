@@ -273,6 +273,22 @@ async function contactSheet(browser: Browser, title: string, tiles: { label: str
   return browser.shot({ full: true, quality: 78 });
 }
 
+/**
+ * Logs how alike the recent looks are to each other. Two days of one
+ * style should sit above the limits in src/lib/daily/report.ts and
+ * different styles below, which is how those limits were chosen.
+ */
+async function printSpread(browser: Browser, looks: Look[]): Promise<void> {
+  for (const [i, look] of looks.entries()) {
+    const older = looks.slice(i + 1);
+    const pages = await compare(browser, look.page, older.map((l) => l.page));
+    const arts = look.art ? await compare(browser, look.art, older.map((l) => l.art ?? l.page)) : [];
+    older.forEach((other, j) =>
+      console.log(`spread\t${look.label}\t${other.label}\t${pages[j].toFixed(2)}\t${(arts[j] ?? 0).toFixed(2)}`),
+    );
+  }
+}
+
 interface Options {
   id: string;
   out: string;
@@ -330,6 +346,7 @@ async function takeAll(browser: Browser, home: string, options: Options): Promis
   const drawn = recent.filter((r) => r.art !== null);
   const arts = today.art ? await compare(browser, today.art, drawn.map((r) => r.art as string)) : [];
 
+  await printSpread(browser, recent);
   const tiles = [today, ...recent];
   save("sheet", await contactSheet(browser, "First screen, newest first", tiles.map((t) => ({ label: t.label, picture: t.page }))));
   const artTiles = tiles.filter((t) => t.art).map((t) => ({ label: t.label, picture: t.art as string }));
