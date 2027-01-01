@@ -12,6 +12,8 @@ import { createRng, type Rng } from "@/components/daily/kit";
 interface Point {
   x: number;
   y: number;
+  /** How far from this corner its chamfer starts, if not the line's usual. */
+  cut?: number;
 }
 
 interface Service {
@@ -45,7 +47,7 @@ function chamfered(points: Point[], cut: number): string {
     const corner = points[i];
     const toward = (p: Point) => {
       const length = Math.hypot(p.x - corner.x, p.y - corner.y) || 1;
-      const t = Math.min(cut, length / 2) / length;
+      const t = Math.min(corner.cut ?? cut, length / 2) / length;
       return `${Math.round(corner.x + (p.x - corner.x) * t)} ${Math.round(corner.y + (p.y - corner.y) * t)}`;
     };
     parts.push(`L${toward(points[i - 1])}`, `L${toward(points[i + 1])}`);
@@ -62,6 +64,14 @@ function stopsAlong(from: Point, to: Point, count: number): Point[] {
   });
 }
 
+/** Whether a point lies under one of the lines; every corner is square before its chamfer. */
+function isCovered({ x, y }: Point, services: Service[]): boolean {
+  const near = (n: number, a: number, b: number) => n > Math.min(a, b) - 18 && n < Math.max(a, b) + 18;
+  return services.some(({ points }) =>
+    points.slice(1).some((end, i) => near(x, points[i].x, end.x) && near(y, points[i].y, end.y)),
+  );
+}
+
 const snap = (n: number) => Math.round(n / 24) * 24;
 
 /** The wide map: lines leave at the left edge of each of three columns. */
@@ -76,7 +86,8 @@ function wideNetwork(rng: Rng): Network {
   const second = [
     at(enter[1], 0),
     at(enter[1], 144),
-    at(hub.x + GAP, 144),
+    // A longer diagonal, so the third line crosses it clear of both bends.
+    { ...at(hub.x + GAP, 144), cut: 48 },
     at(hub.x + GAP, lanes[1]),
     at(396, lanes[1]),
     at(396, 600),
@@ -126,7 +137,7 @@ function narrowNetwork(rng: Rng): Network {
   return { services, planned, interchange: hub };
 }
 
-function LocalLines({ planned }: Pick<Network, "planned">) {
+function LocalLines({ planned, services }: Pick<Network, "planned" | "services">) {
   return (
     <g className="map-planned" strokeWidth={3}>
       {planned.map((points, i) => (
@@ -136,7 +147,8 @@ function LocalLines({ planned }: Pick<Network, "planned">) {
             const start = points[j];
             const length = Math.hypot(end.x - start.x, end.y - start.y);
             const count = Math.floor(length / 88);
-            return stopsAlong(start, end, count).map(({ x, y }) => (
+            const stops = stopsAlong(start, end, count).filter((stop) => !isCovered(stop, services));
+            return stops.map(({ x, y }) => (
               <circle key={j + "-" + x + "-" + y} cx={x} cy={y} r={4} className="map-stop" />
             ));
           })}
@@ -171,7 +183,7 @@ function Map({ network, className, width, height }: MapProps) {
   const { services, planned, interchange } = network;
   return (
     <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} fill="none" className={className}>
-      <LocalLines planned={planned} />
+      <LocalLines planned={planned} services={services} />
       {height === 600 && <path d="M1295 72H3200" className="line-3" stroke="currentColor" strokeWidth={LINE_WIDTH} />}
       <g transform={`translate(${interchange.x + GAP} ${interchange.y}) scale(${height === 340 ? 0.72 : 1})`} className="map-zone">
         <circle r={51} strokeWidth={14} />
@@ -179,8 +191,9 @@ function Map({ network, className, width, height }: MapProps) {
       </g>
       {services.map(({ points }, i) => (
         <g key={i} className={`line-${i + 1}`}>
-          {i === 2 && height === 600 && (
-            <path d={chamfered(points.slice(0, 3), 30)} className="map-bridge" strokeWidth={20} strokeLinejoin="round" />
+          {/* The outer two lines lift off what they cross, evenly on both sides of the interchange. */}
+          {i !== 1 && height === 600 && (
+            <path d={chamfered(points.slice(0, i === 0 ? 4 : 3), 30)} className="map-bridge" strokeWidth={20} strokeLinejoin="round" />
           )}
           <path d={chamfered(points, 30)} stroke="currentColor" strokeWidth={LINE_WIDTH} strokeLinejoin="round" />
           <path d={chamfered(points, 30)} pathLength={1000} className="map-train" strokeWidth={4} strokeLinecap="round" />
