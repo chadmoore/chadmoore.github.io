@@ -7,6 +7,10 @@ jest.mock("@/lib/blog", () => ({
   ],
 }));
 
+const mockActiveDaily = jest.fn();
+jest.mock("@/lib/daily/read", () => ({ activeDaily: (day: string) => mockActiveDaily(day) }));
+
+import { siteDay } from "@/lib/daily/design";
 import { dayOf, getSiteGenome, siteBuildDate } from "@/lib/genome/siteGenome";
 
 const day = new Date("2026-12-21T12:00:00Z");
@@ -46,7 +50,42 @@ describe("getSiteGenome", () => {
   });
 });
 
+describe("a day with a design of its own", () => {
+  const design = {
+    id: "2026-12-21", name: "Line Map", hue: 250, accentHue: 28, chroma: 0.19, radiusRem: 0.25, displayFont: "grotesk",
+  };
+  const original = process.env.GENOME_SEED;
+  beforeEach(() => {
+    delete process.env.GENOME_SEED;
+  });
+  afterEach(() => {
+    mockActiveDaily.mockReset();
+    process.env.GENOME_SEED = original;
+  });
+
+  it("takes its name, type and palette from the design", () => {
+    mockActiveDaily.mockReturnValue({ design });
+    expect(getSiteGenome(day)).toMatchObject({
+      hue: 250, accentHue: 28, chroma: 0.19, radiusRem: 0.25, displayFont: "grotesk", scheme: "auto",
+      daily: { id: "2026-12-21", name: "Line Map" },
+    });
+    expect(mockActiveDaily).toHaveBeenCalledWith("2026-12-21");
+  });
+
+  it("gets a genome id of its own, so the archive keeps it apart from that day's style", () => {
+    const style = getSiteGenome(day);
+    mockActiveDaily.mockReturnValue({ design });
+    expect(getSiteGenome(day).id).not.toBe(style.id);
+  });
+});
+
 describe("siteBuildDate and dayOf", () => {
+  it("keeps today's date in the evening in New York, when UTC has moved on", () => {
+    jest.useFakeTimers({ now: new Date("2027-01-03T01:30:00Z") });
+    expect(dayOf(siteBuildDate())).toBe("2027-01-02");
+    jest.useRealTimers();
+  });
+
   afterEach(() => {
     delete process.env.GENOME_DATE;
   });
@@ -58,7 +97,7 @@ describe("siteBuildDate and dayOf", () => {
 
   it("falls back to now for an unreadable GENOME_DATE", () => {
     process.env.GENOME_DATE = "not-a-date";
-    expect(dayOf(siteBuildDate())).toBe(new Date().toISOString().slice(0, 10));
+    expect(dayOf(siteBuildDate())).toBe(siteDay());
   });
 
   it("gives the UTC day of a date", () => {
