@@ -247,6 +247,8 @@ folder Astra can write to, and adds a Windows scheduled task, "Daily design
 sync", that runs it every 10 minutes from 5:30 to 8:45 PM. Run
 `schtasks /run /tn "Daily design sync"` to run it now and
 `schtasks /delete /tn "Daily design sync"` to remove it.
+The copy doesn't update itself: after a change to `scripts/daily-sync.mjs`, run
+the install line again.
 
 Then, in the ChatGPT app, add the folder as a project and make a scheduled
 task in it: daily at 6 PM, in the local project (not a worktree), on Astra,
