@@ -123,7 +123,7 @@ function waiting(repo) {
     .sort((a, b) => Number(a.startsWith("trial")) - Number(b.startsWith("trial")) || b.localeCompare(a));
 }
 
-/** Copies the preview pictures out of their branch. Only files with plain, expected names. */
+/** Copies the preview pictures out of their branch (only plain, expected names) and drops those it no longer holds. */
 function savePictures(repo) {
   let names;
   try {
@@ -131,6 +131,9 @@ function savePictures(repo) {
   } catch {
     return;
   }
+  const kept = new Set(names.map((name) => name.split("/")[0]));
+  const old = existsSync(join(repo, PICTURES)) ? readdirSync(join(repo, PICTURES)).filter((n) => ID.test(n) && !kept.has(n)) : [];
+  for (const id of old) rmSync(join(repo, PICTURES, id), { recursive: true, force: true });
   for (const name of names.filter((n) => PICTURE_FILE.test(n))) {
     const file = join(repo, PICTURES, name);
     mkdirSync(dirname(file), { recursive: true });
