@@ -32,7 +32,8 @@ output: process.env.STATIC_EXPORT === "1" ? "export" : undefined
 
 The site's look is grown, not picked. Three layers, all in `src/lib/genome/`:
 
-- **Design species** (`species.ts`, `components/species/`): each generation is born into a whole-site style — Editorial, Bento, Terminal, Aurora or Poster — with its own homepage composition, colour scheme, type families and page backdrop. The pick never repeats the previous day's species. Every species carries the date it was added; newer species are picked more often and old ones retire after a year, so adding a species keeps the site tracking current design.
+- **Design species** (`species.ts`, `components/species/`): each generation is born into a whole-site style — Editorial, Bento, Terminal, Aurora, Poster, Swiss, Neo-brutal, Index, Split or Blueprint — with its own homepage composition, type families and page backdrop. Every species follows the visitor's light or dark setting, with a designed look for each (`light-dark()` tokens in `globals.css`).
+- **Rotation** (`rotation.ts`): from 2027-01-02 days are dealt in rounds. Each round shows every living species once in a seeded order, a species never returns within a bit over half a round (across round boundaries too), and a species new to the rotation goes first in its first round. A round's pool is fixed by what was living on its first day, so adding or retiring a species (by its `retired` date) never changes a day already shown. Days before the rotation keep the older weighted pick, so they rebuild exactly. Species retire a year after they were added.
 - **Build-time genome** (`genome.ts`, `siteGenome.ts`): every build seeds a PRNG from the UTC day plus the newest post's slug, picks the species, then mutates hue, accent, chroma, radius and display face within the species' ranges. These land as CSS custom properties and `data-species` / `data-scheme` attributes on `<html>`; `globals.css` derives the OKLCH palette and the species' shell styling from them. The deploy workflow also runs daily, so each day is a new generation (shown in the footer). Set `GENOME_SEED` to pin a look, or `GENOME_DATE=YYYY-MM-DD` to build another day's generation.
 - **Post-driven art** (`topics.ts`, `art.ts`): each post gets a sigil grown from its slug and coloured by topic (AI → cyan, sci-fi → violet, gaming → magenta). Recent topics, weighted toward the newest, pull the site's hue toward their colour, so a run of posts on one beat visibly tints everything.
 - **Live drift** (`drift.ts`, `components/DriftLayer.tsx`): in the browser, `--drift` shifts the hue through the visitor's local day, and in styles that declare `motion: "lines"` (Aurora today) a few long, soft lines drift slowly over the hero art, each fading in and out (it pauses offscreen and in hidden tabs). Every other style stays still apart from its own small touches, like Terminal's caret. Reduced-motion visitors get the colour drift only.
@@ -41,7 +42,7 @@ The hero art and sigils are server-rendered SVG, so the only client JavaScript a
 
 ### Design Archive
 
-Each generation only lives for a day, and species retire after a year (and may be deleted from the code), so an old look can't simply be recomputed later. Instead every deploy keeps one:
+Each generation only lives for a day, and species retire after a year, so an old look is best kept as it was rather than recomputed later. Instead every deploy keeps one:
 
 - The layout stamps each page with its genome (`<meta name="genome-archive">`).
 - After the build, `scripts/archive-design.ts` freezes `out/index.html` into a self-contained page (`src/lib/genome/freeze.ts`): scripts stripped, fonts copied to `/archive/_media/`, `noindex`, and a small banner naming the day, generation and species.
@@ -126,7 +127,7 @@ Content here...
 ```bash
 npm install
 npm run dev       # http://localhost:3000 (with admin panel + API routes)
-npm test          # 566 tests across 47 suites
+npm test          # 642 tests across 48 suites
 npm run build     # static export to ./out
 npm run lint:quality  # ESLint code-smell check (0 warnings allowed)
 ```
@@ -139,14 +140,14 @@ A monthly **species scout** keeps the design current: a Claude Duet scheduled ta
 
 ## Testing
 
-Jest + React Testing Library with 566 tests across 47 suites mirroring the `src/` structure. Mocking strategy: `fs` and `gray-matter` mocked in content tests, `child_process` mocked for git publish tests, `next/link`, `next/navigation`, and `@/lib/siteConfig` mocked in component tests. `siteConfig` is mocked via `jest.requireActual` so component behavior tests stay isolated from admin-panel content changes.
+Jest + React Testing Library with 642 tests across 48 suites mirroring the `src/` structure. Mocking strategy: `fs` and `gray-matter` mocked in content tests, `child_process` mocked for git publish tests, `next/link`, `next/navigation`, and `@/lib/siteConfig` mocked in component tests. `siteConfig` is mocked via `jest.requireActual` so component behavior tests stay isolated from admin-panel content changes.
 
 | Suite | Description |
 | --- | --- |
 | `app/` | Page-level smoke tests (9 suites) |
 | `components/` | species homepages (via `app/home`), `ArchiveCard`, `DevEditLink`, `DriftLayer`, `Footer`, `GenerativeHero`, `Header`, `Markdown`, `PostSigil`, `ProjectsList`, `SkillsGrid`, `TogglePill` |
 | `content/` | CV JSON data shape |
-| `lib/` | `admin`, `blog`, `dates`, `linkedin`, `siteConfig`, `skills`, `genome/*` (PRNG, species, genome, topics, art, drift, archive, freeze, archive manifest) |
+| `lib/` | `admin`, `blog`, `dates`, `linkedin`, `siteConfig`, `skills`, `genome/*` (PRNG, species, rotation, genome, topics, art, drift, archive, freeze, archive manifest) |
 | `scripts/` | PDF generation from CV data, design archive step |
 
 ## Code Quality

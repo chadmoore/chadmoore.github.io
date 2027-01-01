@@ -11,6 +11,11 @@ import BentoHome from "./BentoHome";
 import TerminalHome from "./TerminalHome";
 import AuroraHome from "./AuroraHome";
 import PosterHome from "./PosterHome";
+import SwissHome from "./SwissHome";
+import BrutalHome from "./BrutalHome";
+import IndexHome from "./IndexHome";
+import SplitHome from "./SplitHome";
+import BlueprintHome from "./BlueprintHome";
 
 export const SPECIES_HOMES: Record<SpeciesId, ComponentType<SpeciesHomeProps>> = {
   editorial: EditorialHome,
@@ -18,4 +23,9 @@ export const SPECIES_HOMES: Record<SpeciesId, ComponentType<SpeciesHomeProps>> =
   terminal: TerminalHome,
   aurora: AuroraHome,
   poster: PosterHome,
+  swiss: SwissHome,
+  brutal: BrutalHome,
+  index: IndexHome,
+  split: SplitHome,
+  blueprint: BlueprintHome,
 };

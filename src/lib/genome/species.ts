@@ -7,24 +7,37 @@
  * background. Traits inside a species still mutate from the seed, so two
  * "bento" days never look identical.
  *
- * Keeping it current: every species carries the date it was added.
- * Newer species are picked more often, and a species older than
- * RETIRE_AFTER_DAYS drops out, so the site keeps drifting toward the
- * newest styles as fresh species are added to this list.
+ * Keeping it current: every species carries the date it was added, and
+ * a species older than RETIRE_AFTER_DAYS (or past its `retired` date)
+ * drops out. From ROTATION_START the daily pick is a rotation
+ * (rotation.ts): no style returns until the others have had a turn.
+ * pickSpecies below is the older weighted pick, kept so days before the
+ * rotation rebuild exactly as they were.
  *
  * New species normally arrive through the monthly species scout
  * (docs/species-scout.md), which opens a pull request.
  */
 import type { Rng } from "./prng";
 
-export const SPECIES_IDS = ["editorial", "bento", "terminal", "aurora", "poster"] as const;
+export const SPECIES_IDS = [
+  "editorial",
+  "bento",
+  "terminal",
+  "aurora",
+  "poster",
+  "swiss",
+  "brutal",
+  "index",
+  "split",
+  "blueprint",
+] as const;
 export type SpeciesId = (typeof SPECIES_IDS)[number];
 
 export const DISPLAY_FONTS = ["geist", "grotesk", "serif", "instrument", "unbounded", "mono"] as const;
 export type DisplayFont = (typeof DISPLAY_FONTS)[number];
 
 export type Scheme = "auto" | "light" | "dark";
-export type Backdrop = "grain" | "mesh" | "grid" | "aurora" | "none";
+export type Backdrop = "grain" | "mesh" | "grid" | "aurora" | "drafting" | "none";
 /**
  * Ambient motion a species opts into. "lines" draws the slow drifting
  * lines over the hero art (src/lib/genome/driftAnimation.ts). Leave
@@ -39,8 +52,14 @@ export interface Species {
   name: string;
   /** One line on what the style is, for the footer and the README. */
   description: string;
-  /** ISO date the species joined the pool. */
+  /** ISO date the species joined the pool. Never backdate it: that would change past days. */
   added: string;
+  /**
+   * ISO date the species left the rotation. Retire a species by setting
+   * this rather than deleting it, so days before it left are unchanged.
+   */
+  retired?: string;
+  /** Every species follows the visitor's light or dark setting ("auto"), with a designed look for each. */
   scheme: Scheme;
   fonts: readonly DisplayFont[];
   radius: readonly number[];
@@ -52,6 +71,8 @@ export interface Species {
 
 /** Date the first five species joined the pool. */
 const FIRST_GENERATION = "2026-12-21";
+/** Date the second five joined, with the light and dark looks and the rotation. */
+const SECOND_GENERATION = "2027-01-02";
 
 export const SPECIES: readonly Species[] = [
   {
@@ -79,9 +100,9 @@ export const SPECIES: readonly Species[] = [
   {
     id: "terminal",
     name: "Terminal",
-    description: "Monospace, hard edges and a single neon accent on a dark grid",
+    description: "Monospace, hard edges and a single bright accent on a faint grid",
     added: FIRST_GENERATION,
-    scheme: "dark",
+    scheme: "auto",
     fonts: ["mono"],
     radius: [0],
     chroma: [0.17, 0.22],
@@ -92,7 +113,7 @@ export const SPECIES: readonly Species[] = [
     name: "Aurora",
     description: "Glass panels floating over slow, glowing colour fields",
     added: FIRST_GENERATION,
-    scheme: "dark",
+    scheme: "auto",
     fonts: ["grotesk", "unbounded"],
     radius: [1, 1.25, 1.5],
     chroma: [0.15, 0.2],
@@ -105,11 +126,66 @@ export const SPECIES: readonly Species[] = [
     name: "Poster",
     description: "Oversized type over a full-bleed generated artwork",
     added: FIRST_GENERATION,
-    scheme: "light",
+    scheme: "auto",
     fonts: ["unbounded", "grotesk"],
     radius: [0, 0.25],
     chroma: [0.17, 0.22],
     backdrop: "none",
+  },
+  {
+    id: "swiss",
+    name: "Swiss",
+    description: "International-style grid: flush-left type, numbered columns and one strong rule",
+    added: SECOND_GENERATION,
+    scheme: "auto",
+    fonts: ["geist", "grotesk"],
+    radius: [0],
+    chroma: [0.18, 0.23],
+    backdrop: "none",
+  },
+  {
+    id: "brutal",
+    name: "Neo-brutal",
+    description: "Thick outlines, hard offset shadows and flat, loud colour blocks",
+    added: SECOND_GENERATION,
+    scheme: "auto",
+    fonts: ["grotesk", "unbounded"],
+    radius: [0, 0.5],
+    chroma: [0.17, 0.22],
+    backdrop: "none",
+  },
+  {
+    id: "index",
+    name: "Index",
+    description: "A spec sheet: labelled rows, hairline rules and small monospace captions",
+    added: SECOND_GENERATION,
+    scheme: "auto",
+    fonts: ["geist", "mono"],
+    radius: [0],
+    chroma: [0.12, 0.17],
+    backdrop: "none",
+  },
+  {
+    id: "split",
+    name: "Split",
+    description: "Two panes: a tinted panel holds the name while the work scrolls beside it",
+    added: SECOND_GENERATION,
+    scheme: "auto",
+    fonts: ["serif", "instrument", "grotesk"],
+    radius: [0, 0.75],
+    chroma: [0.12, 0.17],
+    backdrop: "none",
+  },
+  {
+    id: "blueprint",
+    name: "Blueprint",
+    description: "Technical drawing on gridded drafting paper, with dimension lines and labelled parts",
+    added: SECOND_GENERATION,
+    scheme: "auto",
+    fonts: ["mono", "grotesk"],
+    radius: [0],
+    chroma: [0.1, 0.14],
+    backdrop: "drafting",
   },
 ];
 
@@ -126,11 +202,26 @@ export function speciesWeight(species: Species, date: Date): number {
   return 0.5 ** (Math.max(ageDays, 0) / HALF_LIFE_DAYS);
 }
 
-/** Species still in the pool on a date. Never empty: falls back to the newest. */
-export function livingSpecies(date: Date): Species[] {
-  const alive = SPECIES.filter((s) => speciesWeight(s, date) > 0);
+/** True if a species is in the pool on a date: added by then, not retired, not too old. */
+export function isLiving(species: Species, date: Date): boolean {
+  const day = date.toISOString().slice(0, 10);
+  if (species.added > day) return false;
+  if (species.retired && species.retired <= day) return false;
+  return speciesWeight(species, date) > 0;
+}
+
+/**
+ * Species still in the pool on a date. Never empty: before any species
+ * was added it is the first generation; if every added one has retired,
+ * the newest of them.
+ */
+export function livingSpecies(date: Date, all: readonly Species[] = SPECIES): Species[] {
+  const alive = all.filter((s) => isLiving(s, date));
   if (alive.length > 0) return alive;
-  return [...SPECIES].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 1);
+  const day = date.toISOString().slice(0, 10);
+  const added = all.filter((s) => s.added <= day);
+  if (added.length === 0) return all.filter((s) => s.added === FIRST_GENERATION);
+  return [...added].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 1);
 }
 
 /** Weighted pick of a species, optionally excluding one (e.g. yesterday's). */

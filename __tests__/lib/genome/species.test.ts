@@ -68,7 +68,7 @@ describe("pickSpecies", () => {
   it("reaches every species across seeds", () => {
     const seen = new Set<string>();
     for (let i = 0; i < 300; i++) seen.add(pickSpecies(createRng(`seed${i}`), day).id);
-    expect([...seen].sort()).toEqual([...SPECIES_IDS].sort());
+    expect([...seen].sort()).toEqual(livingSpecies(day).map((s) => s.id).sort());
   });
 });
 
@@ -82,5 +82,18 @@ describe("species motion", () => {
     expect(motion).toBe("lines");
     expect((rest as { motion?: string }).motion).toBeUndefined();
     expect(SPECIES.filter((s) => s.id !== "aurora").every((s) => s.motion === undefined)).toBe(true);
+  });
+});
+
+describe("light and dark", () => {
+  it("lets every style follow the visitor's light or dark setting", () => {
+    expect(SPECIES.every((s) => s.scheme === "auto")).toBe(true);
+  });
+});
+
+describe("new styles", () => {
+  it("differ from each other in name and description", () => {
+    expect(new Set(SPECIES.map((s) => s.name)).size).toBe(SPECIES.length);
+    expect(new Set(SPECIES.map((s) => s.description)).size).toBe(SPECIES.length);
   });
 });

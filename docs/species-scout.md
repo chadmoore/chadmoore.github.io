@@ -31,7 +31,11 @@ only if new species keep arriving. Your job this month is to add one.
 3. Implement it, following AGENTS.md (TDD, Tailwind v4, Lucide icons
    only, complexity limits, interface over type):
    - add the id to SPECIES_IDS and an entry to SPECIES in
-     src/lib/genome/species.ts, with `added` set to today's date and
+     src/lib/genome/species.ts, with `added` set to today's date (never
+     earlier: the rotation in src/lib/genome/rotation.ts fixes each
+     round's styles from what was living on its first day, so a
+     backdated style would change days already shown), `scheme: "auto"`
+     and
      fonts chosen from DISPLAY_FONTS (if a new Google font is truly
      needed, add it in src/app/layout.tsx with preload: false and add
      its token to DISPLAY_FONTS and FONT_VARIABLES in genome.ts);
@@ -40,14 +44,19 @@ only if new species keep arriving. Your job this month is to add one.
      HeroArt from ./shared; keep the exact labels the tests expect)
      and register it in src/components/species/index.ts;
    - add any shell styling as a [data-species="<id>"] block in
-     src/app/globals.css, honouring prefers-reduced-motion and
-     keeping text contrast readable in both light and dark schemes.
+     src/app/globals.css, honouring prefers-reduced-motion. Every style
+     follows the visitor's light or dark setting and needs a designed
+     look in both, not an inverted one: give the species its own tokens
+     with light-dark(light, dark) where the shared palette isn't enough
+     (see Terminal, Aurora and Blueprint), and keep text contrast
+     readable in both.
    The per-species homepage tests in __tests__/app/home.test.tsx run
    every species automatically; add tests for anything new you write.
 
-4. Optionally retire one species: only if it is clearly dated, delete
-   it from SPECIES and SPECIES_IDS and remove its home component.
-   Never remove more than one, and never leave fewer than four.
+4. Optionally retire one species: only if it is clearly dated, set its
+   `retired` date to today. Don't delete it or its home component, so
+   days before it left still rebuild as they were. Never retire more
+   than one, and never leave fewer than four in the rotation.
 
 5. Verify: `npx jest` must pass and `npm run lint:quality` must report
    no new problems. Update the README's test counts and the species
@@ -59,6 +68,20 @@ only if new species keep arriving. Your job this month is to add one.
    description should say what the species looks like, which current
    design work inspired it (name the sources), and which species, if
    any, was retired. Do not merge anything.
+
+How styles are picked: from 2027-01-02 days are dealt in rounds
+(src/lib/genome/rotation.ts). Each round shows every living style once
+in a seeded order, a style never returns within a bit over half a
+round, and a style new to the rotation goes first in its first round,
+so your new style appears within days of being merged.
+
+Avoid repeating an idea: the styles so far are Editorial (magazine),
+Bento (tiles), Terminal (console window), Aurora (glass over glowing
+colour), Poster (giant type over full-bleed art), Swiss (International
+Style grid), Neo-brutal (thick outlines, hard shadows), Index (spec
+sheet of labelled rows), Split (fixed tinted panel beside scrolling
+content) and Blueprint (technical drawing on grid paper). A new species
+must differ from all of them in composition, not only in colour.
 
 Constraints:
 - Generation info (the generation number, species name or genome id)

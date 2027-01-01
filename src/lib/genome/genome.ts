@@ -6,8 +6,9 @@
  *   - the newest post's slug (so every new post triggers a mutation)
  *   - the topics of recent posts (which pull the hue toward AI / sci-fi / gaming)
  *
- * First it picks a design species (see species.ts): a whole-site style
- * with its own homepage composition, scheme and type. Then it mutates
+ * First it picks a design species (see species.ts and rotation.ts): a
+ * whole-site style with its own homepage composition and type, dealt in
+ * rounds so no style repeats until the others have had a turn. Then it mutates
  * colour, radius and typeface within that species' ranges.
  *
  * The genome becomes CSS custom properties and data attributes on <html>.
@@ -19,6 +20,7 @@
 import { createRng, hashString } from "./prng";
 import { topicTint, type Tagged, type TopicTint } from "./topics";
 import { getSpecies, pickSpecies, type DisplayFont, type Scheme, type SpeciesId } from "./species";
+import { ROTATION_START, rotationSpecies } from "./rotation";
 
 export { DISPLAY_FONTS, type DisplayFont } from "./species";
 
@@ -88,8 +90,14 @@ const round = (n: number, places: number) => Number(n.toFixed(places));
 
 const daySeed = (date: Date, slug: string) => `${date.toISOString().slice(0, 10)}|${slug}`;
 
+/** Species for a day: the rotation from ROTATION_START, the older weighted chain before it. */
+function speciesFor(date: Date, slug: string): SpeciesId {
+  if (date.toISOString().slice(0, 10) >= ROTATION_START) return rotationSpecies(date);
+  return speciesForDay(date, slug, SPECIES_MEMORY_DAYS);
+}
+
 /**
- * Species for a day, chained so it never repeats the previous day's.
+ * Older pick (before ROTATION_START): chained so it never repeats the previous day's.
  * `depth` bounds how far back the chain is followed.
  */
 function speciesForDay(date: Date, slug: string, depth: number): SpeciesId {
@@ -106,7 +114,7 @@ export function buildGenome({ date, posts, seedOverride }: GenomeInput): Genome 
   const rng = createRng(seed);
   const tint = topicTint(posts.slice(0, 8));
   const species = getSpecies(
-    seedOverride ? pickSpecies(createRng(`species|${seed}`), date).id : speciesForDay(date, slug, SPECIES_MEMORY_DAYS),
+    seedOverride ? pickSpecies(createRng(`species|${seed}`), date).id : speciesFor(date, slug),
   );
 
   const seededHue = rng.range(0, 360);
