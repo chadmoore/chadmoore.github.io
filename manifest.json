@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "day": "2027-01-02",
+      "folder": "2027-01-02",
+      "generation": 315,
+      "species": "daily",
+      "speciesName": "Gatehouse",
+      "id": "05ae93",
+      "seed": "daily|2027-01-02",
+      "scheme": "auto",
+      "hue": 65,
+      "accentHue": 32,
+      "chroma": 0.17,
+      "radiusRem": 0.3,
+      "displayFont": "serif"
+    },
+    {
       "day": "2027-01-01",
       "folder": "2027-01-01",
       "generation": 314,
